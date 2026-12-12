@@ -49,6 +49,12 @@ const liens = [
       <span class="intro-compteur">000</span>
     </div>
 
+    <div class="curseur" aria-hidden="true">
+      <span class="curseur-anneau"><span class="curseur-texte mono"></span></span>
+      <span class="curseur-point"></span>
+      <span class="curseur-coords mono"></span>
+    </div>
+
     <nav class="nav mono" aria-label="Navigation principale">
       <a href="/"><span class="dot"></span>{profil.nom}</a>
       <ul>
@@ -90,6 +96,48 @@ const liens = [
         ecran.addEventListener('transitionend', (e) => {
           if (e.target === ecran) d.classList.remove('intro', 'intro-fin');
         });
+      }
+
+      // Curseur personnalisé : seulement avec une souris (pas sur écran tactile).
+      if (matchMedia('(pointer: fine)').matches) {
+        const curseur = document.querySelector<HTMLElement>('.curseur')!;
+        const point = curseur.querySelector<HTMLElement>('.curseur-point')!;
+        const anneau = curseur.querySelector<HTMLElement>('.curseur-anneau')!;
+        const texte = curseur.querySelector<HTMLElement>('.curseur-texte')!;
+        const coords = curseur.querySelector<HTMLElement>('.curseur-coords')!;
+        const theme = document.body.dataset.theme;
+        const libelle = theme === 'jeu' ? 'Jouer' : theme === 'dev' ? 'Ouvrir' : 'Voir';
+        const grandesCibles = 'a.row, .aplat, .porte, .une-carte, .galerie a, .vignettes a, .cover';
+        const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let x = -100, y = -100, ax = x, ay = y;
+
+        d.classList.add('curseur-actif');
+        addEventListener('mousemove', (e) => {
+          x = e.clientX;
+          y = e.clientY;
+          curseur.classList.add('visible');
+          point.style.transform = `translate(${x}px, ${y}px)`;
+          coords.style.transform = `translate(${x + 18}px, ${y + 18}px)`;
+          if (theme === 'dev') coords.textContent = `x:${String(x).padStart(4, '0')} y:${String(y).padStart(4, '0')}`;
+        });
+        document.addEventListener('mouseleave', () => curseur.classList.remove('visible'));
+        addEventListener('mousedown', () => curseur.classList.add('appui'));
+        addEventListener('mouseup', () => curseur.classList.remove('appui'));
+        document.addEventListener('mouseover', (e) => {
+          const cible = e.target as Element;
+          const grande = cible.closest(grandesCibles);
+          curseur.classList.toggle('grand', !!grande);
+          curseur.classList.toggle('survol', !grande && !!cible.closest('a, button'));
+          texte.textContent = grande ? libelle : '';
+        });
+        // L'anneau suit le pointeur avec un léger retard
+        const suivre = () => {
+          ax += (x - ax) * (doux ? 0.18 : 1);
+          ay += (y - ay) * (doux ? 0.18 : 1);
+          anneau.style.transform = `translate(${ax}px, ${ay}px)`;
+          requestAnimationFrame(suivre);
+        };
+        suivre();
       }
 
       // Apparition au scroll : les éléments [data-reveal] arrivent en cascade quand ils entrent à l'écran.
