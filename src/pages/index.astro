@@ -83,7 +83,7 @@ const [prenom, ...reste] = profil.nom.split(' ');
                   <p class="mono">{sous}{e.data.lieu && ` · ${e.data.lieu}`}</p>
                   <div class="row-body"><Content /></div>
                   {'images' in e.data && e.data.images.length > 0 && (
-                    <div class="vignettes">{e.data.images.map((src) => <img src={src} alt="" loading="lazy" />)}</div>
+                    <div class="vignettes">{e.data.images.map((src) => <a href={src}><img src={src} alt="" loading="lazy" /></a>)}</div>
                   )}
                 </div>
                 <span class="mono meta">{periode(e.data.debut, e.data.fin)}</span>

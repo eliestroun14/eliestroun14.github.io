@@ -102,6 +102,7 @@ content:
       - { name: lieu, label: Lieu, type: string }
       - { name: debut, label: Début, type: date, required: true }
       - { name: fin, label: Fin (vide si en cours), type: date }
+      - { name: images, label: Images (diplôme, certificat...), type: image, options: { multiple: true } }
       - { name: body, label: Description, type: rich-text }
 
   - name: profil

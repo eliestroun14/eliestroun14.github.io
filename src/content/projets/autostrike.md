@@ -5,4 +5,5 @@ univers: dev
 date: 2026-01-01
 tags: [cyber, bas, projet de fin d'études]
 pinned: true
+cover: /images/autostrike-banniere.svg
 ---

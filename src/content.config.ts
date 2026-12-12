@@ -50,6 +50,7 @@ const etudes = defineCollection({
     lieu: texte,
     debut: z.coerce.date(),
     fin: date,
+    images: liste,
   }),
 });
 
