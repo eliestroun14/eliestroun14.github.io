@@ -178,7 +178,8 @@ html.curseur-actif, html.curseur-actif * { cursor: none !important; }
 .curseur-coords { display: none; }
 
 /* Accueil : point et anneau blancs en mode "différence", ils s'inversent sur le fond */
-[data-theme='accueil'] .curseur-point, [data-theme='accueil'] .curseur-anneau { mix-blend-mode: difference; }
+/* Le mélange doit être sur le conteneur : sur les enfants, il ne se mélange qu'avec le conteneur vide et reste blanc */
+[data-theme='accueil'] .curseur { mix-blend-mode: difference; }
 [data-theme='accueil'] .curseur-point::before { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 [data-theme='accueil'] .curseur-anneau::before { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #fff; }
 [data-theme='accueil'] .curseur.survol .curseur-anneau::before { width: 60px; height: 60px; }
