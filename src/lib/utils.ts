@@ -18,3 +18,8 @@ export function periode(debut: Date, fin?: Date) {
   if (fin && mois.format(fin) === mois.format(debut)) return mois.format(debut);
   return `${mois.format(debut)} → ${fin ? mois.format(fin) : "aujourd'hui"}`;
 }
+
+// Événement : mois de début, et mois de fin s'il est différent
+export function dateEvenement(debut: Date, fin?: Date) {
+  return fin && mois.format(fin) !== mois.format(debut) ? `${mois.format(debut)} → ${mois.format(fin)}` : mois.format(debut);
+}

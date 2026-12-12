@@ -105,6 +105,41 @@ content:
       - { name: images, label: Images (diplôme, certificat...), type: image, options: { multiple: true } }
       - { name: body, label: Description, type: rich-text }
 
+  - name: evenements
+    label: Événements
+    type: collection
+    path: src/content/evenements
+    filename: '{primary}.md'
+    view:
+      fields: [title, type, date, pinned]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Nom de l'événement, type: string, required: true }
+      - name: type
+        label: Type
+        type: select
+        required: true
+        options:
+          values:
+            - { value: hackathon, label: Hackathon }
+            - { value: game jam, label: Game jam }
+            - { value: salon, label: Salon }
+            - { value: atelier, label: Atelier }
+            - { value: association, label: Association (engagement sur la durée) }
+      - { name: date, label: Date (ou début), type: date, required: true }
+      - { name: fin, label: Fin (vide si un seul jour, ou en cours pour une association), type: date }
+      - { name: lieu, label: Lieu, type: string }
+      - { name: role, label: Rôle ou équipe, type: string }
+      - { name: projet, label: "Projet lié (nom du fichier du projet, ex : fatefi)", type: string }
+      - { name: lien, label: Lien externe, type: string }
+      - { name: images, label: Images, type: image, options: { multiple: true } }
+      - { name: pinned, label: Épinglé (affiché en premier), type: boolean, default: false }
+      - { name: body, label: Description, type: rich-text }
+
   - name: profil
     label: Profil
     type: file

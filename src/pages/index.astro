@@ -83,12 +83,14 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
 
   <section class="section" id="parcours">
     <div class="wrap">
+      <div class="apropos">
       <p class="mono intro-label" data-reveal><span class="dot"></span>À propos</p>
       <p class="intro">
         {motsIntro.map((m, i) => (
           <><span class="mot" style={`--a:${10 + (i / motsIntro.length) * 40}%;--b:${14 + (i / motsIntro.length) * 40}%`}>{m}</span>{' '}</>
         ))}
       </p>
+      </div>
       {parcours.map((bloc, b) => (
         <div class="bloc">
           <div class="section-head" data-reveal>
@@ -150,7 +152,7 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
       animation-timeline: view();
       animation-range: exit -10% exit 90%;
     }
-    @keyframes eloigne { to { transform: translateY(-18%) scale(0.94); opacity: 0; filter: blur(8px); } }
+    @keyframes eloigne { to { transform: translateY(-18%) scale(0.94); opacity: 0; } }
   }
 
   /* Bandeau qui défile */
@@ -204,13 +206,20 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
     line-height: 0.85;
   }
 
-  .intro-label { color: var(--muted); margin: 0 0 24px; }
+  .apropos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: 48px;
+    margin: 0 0 180px;
+  }
+  .intro-label { color: var(--muted); margin: 8px 0 0; }
   .intro {
-    font-size: clamp(28px, 3.6vw, 48px);
-    letter-spacing: -0.04em;
-    line-height: 1.15;
-    max-width: 26ch;
-    margin: 0 0 160px;
+    font-size: clamp(21px, 2.1vw, 28px);
+    font-weight: 450;
+    letter-spacing: -0.02em;
+    line-height: 1.45;
+    max-width: 40ch;
+    margin: 0;
   }
   .bloc + .bloc { margin-top: 140px; }
   @supports (animation-timeline: view()) {
@@ -233,7 +242,7 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
     text-decoration: none;
   }
   .une-carte:not(:has(img)) { grid-template-columns: 1fr; }
-  .une-image { overflow: hidden; background: #1e1e1e; }
+  .une-image { overflow: hidden; }
   .une-carte img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; transition: transform 1.2s var(--ease); }
   .une-carte:hover img { transform: scale(1.05); }
   .une-carte .mono { color: var(--muted); margin: 0 0 16px; }
@@ -249,5 +258,6 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
     .porte { min-height: 50vh; }
     .une-carte { grid-template-columns: 1fr; gap: 32px; }
     .hero-bas { flex-direction: column; align-items: flex-start; }
+    .apropos { grid-template-columns: 1fr; gap: 16px; }
   }
 </style>

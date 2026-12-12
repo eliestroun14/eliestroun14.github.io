@@ -54,4 +54,20 @@ const etudes = defineCollection({
   }),
 });
 
-export const collections = { projets, experiences, etudes };
+const evenements = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/evenements' }),
+  schema: z.object({
+    title: z.string(),
+    type: z.enum(['hackathon', 'game jam', 'salon', 'atelier', 'association']),
+    date: z.coerce.date(),
+    fin: date,
+    lieu: texte,
+    role: texte,
+    projet: texte, // identifiant d'un projet du site (nom de son fichier sans .md)
+    lien: texte,
+    images: liste,
+    pinned: bool,
+  }),
+});
+
+export const collections = { projets, experiences, etudes, evenements };

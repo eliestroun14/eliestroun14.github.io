@@ -7,7 +7,7 @@ Site perso construit avec [Astro](https://astro.build). Le contenu (projets, exp
 L'édition passe par [Pages CMS](https://pagescms.org) :
 
 1. Aller sur https://app.pagescms.org et se connecter avec GitHub.
-2. Ouvrir ce dépôt. Les rubriques Projets, Expériences, Études et Profil apparaissent.
+2. Ouvrir ce dépôt. Les rubriques Projets, Expériences, Études, Événements et Profil apparaissent.
 3. Ajouter ou modifier un élément, puis enregistrer. Pages CMS fait un commit sur le dépôt, et l'hébergeur reconstruit le site.
 
 Cocher « Épinglé » sur un projet ou une expérience le fait passer en tête de liste. Les projets épinglés apparaissent aussi dans la section « À la une » de l'accueil.
@@ -21,6 +21,7 @@ Les champs proposés dans l'interface sont définis dans `.pages.yml`. Si on ajo
 | `src/content/projets/` | Un fichier par projet. Le champ `univers` (`dev` ou `jeu`) décide de la page où il apparaît. |
 | `src/content/experiences/` | Expériences professionnelles |
 | `src/content/etudes/` | Formations |
+| `src/content/evenements/` | Hackathons, game jams, salons, ateliers et associations (page Événements). Le champ `projet` relie un événement à la page d'un projet. |
 | `src/data/profil.json` | Nom, accroche, présentation, liens |
 | `public/images/` | Images envoyées depuis l'interface (couverture et galerie des projets, images des expériences) |
 | `src/styles/global.css` | Couleurs et polices de chaque univers |

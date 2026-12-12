@@ -17,6 +17,7 @@ const path = Astro.url.pathname;
 const liens = [
   { href: '/dev', label: 'Dev' },
   { href: '/jeux', label: 'Jeux' },
+  { href: '/evenements', label: 'Événements' },
   { href: '/#parcours', label: 'Parcours' },
 ];
 ---
@@ -112,14 +113,13 @@ const liens = [
         let x = -100, y = -100, ax = x, ay = y;
 
         d.classList.add('curseur-actif');
+        let enCours = false;
         addEventListener('mousemove', (e) => {
           x = e.clientX;
           y = e.clientY;
           curseur.classList.add('visible');
-          point.style.transform = `translate(${x}px, ${y}px)`;
-          coords.style.transform = `translate(${x + 18}px, ${y + 18}px)`;
-          if (theme === 'dev') coords.textContent = `x:${String(x).padStart(4, '0')} y:${String(y).padStart(4, '0')}`;
-        });
+          if (!enCours) { enCours = true; requestAnimationFrame(suivre); }
+        }, { passive: true });
         document.addEventListener('mouseleave', () => curseur.classList.remove('visible'));
         addEventListener('mousedown', () => curseur.classList.add('appui'));
         addEventListener('mouseup', () => curseur.classList.remove('appui'));
@@ -130,14 +130,19 @@ const liens = [
           curseur.classList.toggle('survol', !grande && !!cible.closest('a, button'));
           texte.textContent = grande ? libelle : '';
         });
-        // L'anneau suit le pointeur avec un léger retard
-        const suivre = () => {
-          ax += (x - ax) * (doux ? 0.18 : 1);
-          ay += (y - ay) * (doux ? 0.18 : 1);
+        // Une seule écriture par image ; l'anneau rattrape le pointeur puis la boucle s'arrête
+        function suivre() {
+          ax += (x - ax) * (doux ? 0.2 : 1);
+          ay += (y - ay) * (doux ? 0.2 : 1);
+          point.style.transform = `translate(${x}px, ${y}px)`;
           anneau.style.transform = `translate(${ax}px, ${ay}px)`;
-          requestAnimationFrame(suivre);
-        };
-        suivre();
+          if (theme === 'dev') {
+            coords.style.transform = `translate(${x + 18}px, ${y + 18}px)`;
+            coords.textContent = `x:${String(x).padStart(4, '0')} y:${String(y).padStart(4, '0')}`;
+          }
+          if (Math.abs(x - ax) + Math.abs(y - ay) > 0.3) requestAnimationFrame(suivre);
+          else enCours = false;
+        }
       }
 
       // Apparition au scroll : les éléments [data-reveal] arrivent en cascade quand ils entrent à l'écran.

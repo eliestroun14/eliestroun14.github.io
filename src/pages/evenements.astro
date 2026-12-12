@@ -1,0 +1,175 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import { dateEvenement, periode, triEpingles } from '../lib/utils';
+
+const tous = await getCollection('evenements');
+const avecContenu = async (e: (typeof tous)[number]) => ({ e, Content: (await render(e)).Content });
+
+const assos = await Promise.all(triEpingles(tous.filter((e) => e.data.type === 'association')).map(avecContenu));
+const evenements = await Promise.all(
+  tous
+    .filter((e) => e.data.type !== 'association')
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .map(avecContenu),
+);
+
+// Regroupement par année, de la plus récente à la plus ancienne
+const parAnnee = new Map<number, typeof evenements>();
+for (const ev of evenements) {
+  const annee = ev.e.data.date.getFullYear();
+  parAnnee.set(annee, [...(parAnnee.get(annee) ?? []), ev]);
+}
+
+// Pour relier un événement à la page de son projet (seulement si le projet est publié)
+const projets = new Map((await getCollection('projets', (p) => !p.data.draft)).map((p) => [p.id, p.data.title]));
+
+const compte = (type: string) => evenements.filter(({ e }) => e.data.type === type).length;
+const stats = [
+  { n: compte('hackathon'), label: 'Hackathons' },
+  { n: compte('game jam'), label: 'Game jams' },
+  { n: compte('salon'), label: 'Salons' },
+  { n: compte('atelier'), label: 'Ateliers' },
+].filter((s) => s.n > 0);
+---
+
+<Base title="Événements" description="Hackathons, game jams, salons et engagements associatifs.">
+  <section class="head">
+    <div class="wrap">
+      <p class="mono arrive"><span class="dot"></span>Hors des cours</p>
+      <Split as="h1" text="Événements" class="display titre" />
+      <ul class="stats">
+        {stats.map((s, i) => (
+          <li class="arrive" style={`--n:${i}`}>
+            <span class="stat-n">{String(s.n).padStart(2, '0')}</span>
+            <span class="mono">{s.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {assos.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2>Engagements</h2>
+          <span class="mono">Associations</span>
+        </div>
+        <div class="assos">
+          {assos.map(({ e, Content }) => (
+            <article class="asso" data-reveal>
+              <p class="mono asso-periode">{periode(e.data.date, e.data.fin)}{e.data.lieu && ` · ${e.data.lieu}`}</p>
+              <h3>{e.data.title}</h3>
+              {e.data.role && <p class="mono role"><span class="dot"></span>{e.data.role}</p>}
+              <div class="corps"><Content /></div>
+              {e.data.lien && <a class="mono lien" href={e.data.lien}>En savoir plus <span class="fleche">→</span></a>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section chrono">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Chronologie</h2>
+        <span class="mono">{evenements.length} événements</span>
+      </div>
+      {[...parAnnee].map(([annee, liste]) => (
+        <div class="annee">
+          <p class="annee-n" data-reveal>{annee}</p>
+          <ul class="rows">
+            {liste.map(({ e, Content }) => (
+              <li class="evt" data-reveal>
+                <p class="mono evt-meta">
+                  <span class:list={['type', `type-${e.data.type.replace(' ', '-')}`]}>{e.data.type}</span>
+                  <span>{dateEvenement(e.data.date, e.data.fin)}{e.data.lieu && ` · ${e.data.lieu}`}</span>
+                </p>
+                <h3>{e.data.title}</h3>
+                {e.data.role && <p class="mono role">{e.data.role}</p>}
+                <div class="corps"><Content /></div>
+                {e.data.images.length > 0 && (
+                  <div class="vignettes">{e.data.images.map((src) => <a href={src}><img src={src} alt="" loading="lazy" /></a>)}</div>
+                )}
+                <p class="liens mono">
+                  {e.data.projet && projets.has(e.data.projet) && (
+                    <a href={`/projets/${e.data.projet}`}>Projet : {projets.get(e.data.projet)} <span class="fleche">→</span></a>
+                  )}
+                  {e.data.lien && <a href={e.data.lien}>Lien <span class="fleche">→</span></a>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { background: var(--hero-bg); color: #f1f1f1; padding: 160px 0 64px; overflow: hidden; }
+  .head > .wrap > .mono { color: #a2a2a2; margin: 0; }
+  :global(.titre) { font-size: clamp(80px, 17vw, 260px); margin: 16px 0 56px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 56px; list-style: none; margin: 0; padding: 0; }
+  .stats li { display: flex; flex-direction: column; gap: 8px; color: #a2a2a2; }
+  .stat-n { font: 400 clamp(56px, 7vw, 96px) / 0.85 var(--font-display); color: #f1f1f1; }
+  .js .arrive {
+    opacity: 0;
+    animation: apparait 1s var(--ease) forwards;
+    animation-delay: calc(var(--base) + 400ms + var(--n, 0) * 120ms);
+  }
+  @keyframes apparait { from { transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  .assos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-top: 40px; }
+  .asso {
+    padding: 40px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: border-color 0.4s, translate 0.6s var(--ease);
+  }
+  .asso:hover { border-color: var(--accent); translate: 0 -6px; }
+  .asso h3 { margin: 12px 0 16px; font-size: clamp(32px, 3.6vw, 48px); font-weight: 500; letter-spacing: -0.04em; }
+  .asso-periode { color: var(--muted); margin: 0; }
+  .role { color: var(--accent); margin: 0 0 8px; }
+  .corps :global(p) { margin: 14px 0 0; max-width: 60ch; }
+  .lien { display: inline-block; margin-top: 24px; text-decoration: none; }
+  .lien:hover .fleche, .liens a:hover .fleche { opacity: 1; transform: none; }
+
+  .annee {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 48px;
+    padding: 56px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .annee-n {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    margin: 0;
+    font: 400 clamp(64px, 8vw, 128px) / 0.85 var(--font-display);
+    color: transparent;
+    -webkit-text-stroke: 1px var(--muted);
+  }
+  .evt { padding: 0 0 48px; }
+  .evt + .evt { padding-top: 48px; border-top: 1px dashed var(--line); }
+  .evt h3 { margin: 16px 0 8px; font-size: clamp(26px, 3vw, 38px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; }
+  .evt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); margin: 0; }
+  .type { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); }
+  .type-hackathon { background: var(--accent); border-color: var(--accent); color: #161616; }
+  .type-game-jam { background: #ff77c9; border-color: #ff77c9; color: #322312; }
+  .type-salon { background: #161616; border-color: #161616; color: #f1f1f1; }
+  .liens { display: flex; flex-wrap: wrap; gap: 24px; margin: 20px 0 0; }
+  .liens a { text-decoration: none; }
+  .liens a:hover { color: var(--accent); }
+
+  @media (max-width: 700px) {
+    .annee { grid-template-columns: 1fr; gap: 16px; }
+    .annee-n { position: static; }
+    .assos { grid-template-columns: 1fr; }
+    .asso { padding: 28px; }
+  }
+</style>

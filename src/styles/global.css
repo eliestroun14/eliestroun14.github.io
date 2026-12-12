@@ -153,7 +153,8 @@ html.intro-fin .intro-ecran { transform: translateY(-100%); }
 
 /* Curseur personnalisé. Le script place les trois parties ; leur forme dépend de l'univers. */
 html.curseur-actif, html.curseur-actif * { cursor: none !important; }
-.curseur { position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+/* Conteneur de taille nulle : un calque plein écran forcerait le navigateur à recomposer toute la page à chaque mouvement */
+.curseur { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 .curseur.visible { opacity: 1; }
 .curseur-point, .curseur-anneau, .curseur-coords { position: absolute; top: 0; left: 0; will-change: transform; }
 .curseur-point::before, .curseur-anneau::before {
@@ -177,7 +178,7 @@ html.curseur-actif, html.curseur-actif * { cursor: none !important; }
 .curseur-coords { display: none; }
 
 /* Accueil : point et anneau blancs en mode "différence", ils s'inversent sur le fond */
-[data-theme='accueil'] .curseur { mix-blend-mode: difference; }
+[data-theme='accueil'] .curseur-point, [data-theme='accueil'] .curseur-anneau { mix-blend-mode: difference; }
 [data-theme='accueil'] .curseur-point::before { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 [data-theme='accueil'] .curseur-anneau::before { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #fff; }
 [data-theme='accueil'] .curseur.survol .curseur-anneau::before { width: 60px; height: 60px; }
