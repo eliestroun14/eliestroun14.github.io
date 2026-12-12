@@ -5,4 +5,3 @@ univers: jeu
 date: 2025-03-01
 tags: [c++, plugins, architecture]
 ---
-Description à compléter.

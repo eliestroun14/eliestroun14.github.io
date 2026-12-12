@@ -6,4 +6,3 @@ date: 2026-11-05
 tags: [godot, gdscript, en cours]
 draft: true
 ---
-Projet en cours. Description à compléter, puis décocher « Brouillon » pour l'afficher sur le site.

@@ -5,4 +5,3 @@ univers: jeu
 date: 2025-06-01
 tags: [c++, réseau, multijoueur]
 ---
-Description à compléter.

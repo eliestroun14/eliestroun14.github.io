@@ -6,6 +6,4 @@ date: 2025-09-15
 tags: [web, mobile, typescript, docker, postgresql]
 repo: https://github.com/eliestroun14/AREA_mirror
 ---
-Description à compléter : services connectés, ton rôle dans l'équipe, choix techniques.
-
 Le dépôt lié est un miroir du dépôt de groupe.

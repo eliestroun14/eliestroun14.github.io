@@ -5,4 +5,3 @@ univers: jeu
 date: 2025-05-01
 tags: [c++, rendu, multithreading]
 ---
-Description à compléter.

@@ -6,4 +6,3 @@ date: 2026-11-18
 tags: [godot, fps, multijoueur, en cours]
 draft: true
 ---
-Projet en cours. Description à compléter, puis décocher « Brouillon » pour l'afficher sur le site.
