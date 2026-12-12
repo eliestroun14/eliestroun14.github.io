@@ -222,6 +222,11 @@ html.curseur-actif, html.curseur-actif * { cursor: none !important; }
   view-transition-name: nav;
 }
 .nav a { text-decoration: none; }
+.nav-gauche { display: flex; align-items: center; gap: 28px; }
+.langues { display: flex; gap: 6px; opacity: 0.55; }
+.langues b { font-weight: inherit; opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.langues a { transition: opacity 0.3s; }
+.langues:hover { opacity: 1; }
 .nav ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .nav ul a {
   display: block;

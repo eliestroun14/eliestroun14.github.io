@@ -63,12 +63,18 @@ const libellesCurseur = { jeu: t(lang, 'Jouer'), dev: t(lang, 'Ouvrir'), accueil
     </div>
 
     <nav class="nav mono" aria-label={t(lang, 'Navigation principale')}>
-      <a href={url(lang, '/')}><span class="dot"></span>{profil.nom}</a>
+      <div class="nav-gauche">
+        <a href={url(lang, '/')}><span class="dot"></span>{profil.nom}</a>
+        <span class="langues">
+          {lang === 'fr' ? <b>FR</b> : <a class="langue" href={autreLangue} hreflang="fr" lang="fr">FR</a>}
+          <span aria-hidden="true">/</span>
+          {lang === 'en' ? <b>EN</b> : <a class="langue" href={autreLangue} hreflang="en" lang="en">EN</a>}
+        </span>
+      </div>
       <ul>
         {liens.map((l) => (
           <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>
         ))}
-        <li><a class="langue" href={autreLangue} hreflang={lang === 'en' ? 'fr' : 'en'} lang={lang === 'en' ? 'fr' : 'en'}>{lang === 'en' ? 'FR' : 'EN'}</a></li>
       </ul>
     </nav>
     <main>
