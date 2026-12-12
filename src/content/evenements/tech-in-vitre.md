@@ -1,8 +1,8 @@
 ---
-title: "Tech'In Vitré"
+title: "Tech'Inn Vitré 2025"
 type: salon
-date: 2025-01-01
+date: 2025-03-27
 lieu: Vitré
-role: "Avec Epitech"
+role: "Avec Epitech Rennes"
 ---
-Présence sur le salon avec Epitech pour présenter l'école et ses projets étudiants.
+Trois jours au Salon des Usages Numériques organisé par Vitré Communauté et Makeme, autour de l'innovation, de la créativité et de l'accessibilité numérique.

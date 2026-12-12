@@ -28,6 +28,7 @@ const projets = new Map((await getCollection('projets', (p) => !p.data.draft)).m
 const compte = (type: string) => evenements.filter(({ e }) => e.data.type === type).length;
 const stats = [
   { n: compte('hackathon'), label: 'Hackathons' },
+  { n: compte('ctf'), label: 'CTF' },
   { n: compte('game jam'), label: 'Game jams' },
   { n: compte('salon'), label: 'Salons' },
   { n: compte('atelier'), label: 'Ateliers' },
@@ -87,6 +88,7 @@ const stats = [
                 <p class="mono evt-meta">
                   <span class:list={['type', `type-${e.data.type.replace(' ', '-')}`]}>{e.data.type}</span>
                   <span>{dateEvenement(e.data.date, e.data.fin)}{e.data.lieu && ` · ${e.data.lieu}`}</span>
+                  {e.data.resultat && <span class="resultat">★ {e.data.resultat}</span>}
                 </p>
                 <h3>{e.data.title}</h3>
                 {e.data.role && <p class="mono role">{e.data.role}</p>}
@@ -161,7 +163,9 @@ const stats = [
   .type { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); }
   .type-hackathon { background: var(--accent); border-color: var(--accent); color: #161616; }
   .type-game-jam { background: #ff77c9; border-color: #ff77c9; color: #322312; }
-  .type-salon { background: #161616; border-color: #161616; color: #f1f1f1; }
+  .type-ctf { background: #3c3a3e; border-color: #3c3a3e; color: #f1f1f1; }
+  .resultat { color: var(--accent); font-weight: 600; }
+  .type-salon { background: transparent; border-color: #161616; color: #161616; }
   .liens { display: flex; flex-wrap: wrap; gap: 24px; margin: 20px 0 0; }
   .liens a { text-decoration: none; }
   .liens a:hover { color: var(--accent); }

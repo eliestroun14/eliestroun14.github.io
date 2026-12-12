@@ -58,11 +58,12 @@ const evenements = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/evenements' }),
   schema: z.object({
     title: z.string(),
-    type: z.enum(['hackathon', 'game jam', 'salon', 'atelier', 'association']),
+    type: z.enum(['hackathon', 'ctf', 'game jam', 'salon', 'atelier', 'association']),
     date: z.coerce.date(),
     fin: date,
     lieu: texte,
     role: texte,
+    resultat: texte, // classement ou distinction, affiché en badge
     projet: texte, // identifiant d'un projet du site (nom de son fichier sans .md)
     lien: texte,
     images: liste,

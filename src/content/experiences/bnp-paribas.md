@@ -1,5 +1,5 @@
 ---
-title: Développeur Full Stack
+title: Développeur Full Stack (stage)
 entreprise: BNP Paribas
 lieu: Valmy, Montreuil
 debut: 2024-07-01

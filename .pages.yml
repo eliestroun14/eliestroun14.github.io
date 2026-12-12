@@ -126,6 +126,7 @@ content:
         options:
           values:
             - { value: hackathon, label: Hackathon }
+            - { value: ctf, label: CTF }
             - { value: game jam, label: Game jam }
             - { value: salon, label: Salon }
             - { value: atelier, label: Atelier }
@@ -134,6 +135,7 @@ content:
       - { name: fin, label: Fin (vide si un seul jour, ou en cours pour une association), type: date }
       - { name: lieu, label: Lieu, type: string }
       - { name: role, label: Rôle ou équipe, type: string }
+      - { name: resultat, label: "Résultat (ex : 2e place)", type: string }
       - { name: projet, label: "Projet lié (nom du fichier du projet, ex : fatefi)", type: string }
       - { name: lien, label: Lien externe, type: string }
       - { name: images, label: Images, type: image, options: { multiple: true } }
