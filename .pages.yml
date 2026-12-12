@@ -12,7 +12,7 @@ content:
     path: src/content/projets
     filename: '{primary}.md'
     view:
-      fields: [title, univers, date, draft]
+      fields: [title, univers, date, pinned, draft]
       primary: title
       sort: [date, title]
       search: [title, tags]
@@ -47,12 +47,21 @@ content:
       - name: cover
         label: Image de couverture
         type: image
+      - name: galerie
+        label: Galerie d'images
+        type: image
+        options:
+          multiple: true
       - name: lien
         label: Lien (démo, itch.io...)
         type: string
       - name: repo
         label: Dépôt de code
         type: string
+      - name: pinned
+        label: Épinglé (affiché en premier)
+        type: boolean
+        default: false
       - name: draft
         label: Brouillon (caché sur le site)
         type: boolean
@@ -67,7 +76,7 @@ content:
     path: src/content/experiences
     filename: '{primary}.md'
     view:
-      fields: [title, entreprise, debut]
+      fields: [title, entreprise, debut, pinned]
       primary: title
     fields:
       - { name: title, label: Poste, type: string, required: true }
@@ -75,6 +84,8 @@ content:
       - { name: lieu, label: Lieu, type: string }
       - { name: debut, label: Début, type: date, required: true }
       - { name: fin, label: Fin (vide si en cours), type: date }
+      - { name: images, label: Images, type: image, options: { multiple: true } }
+      - { name: pinned, label: Épinglé (affiché en premier), type: boolean, default: false }
       - { name: body, label: Description, type: rich-text }
 
   - name: etudes

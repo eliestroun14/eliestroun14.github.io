@@ -2,13 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import profil from '../data/profil.json';
-import { periode, projetsDe } from '../lib/utils';
+import { periode, projetsDe, triEpingles } from '../lib/utils';
 
-const parDate = (a: { data: { debut: Date } }, b: { data: { debut: Date } }) =>
-  b.data.debut.getTime() - a.data.debut.getTime();
-
-const experiences = (await getCollection('experiences')).sort(parDate);
-const etudes = (await getCollection('etudes')).sort(parDate);
+const experiences = triEpingles(await getCollection('experiences'));
+const etudes = triEpingles(await getCollection('etudes'));
 const parcours = await Promise.all(
   [
     { titre: 'Expériences', items: experiences.map((e) => ({ e, sous: e.data.entreprise })) },
@@ -18,8 +15,9 @@ const parcours = await Promise.all(
     items: await Promise.all(bloc.items.map(async (i) => ({ ...i, Content: (await render(i.e)).Content }))),
   })),
 );
-const nbDev = (await projetsDe('dev')).length;
-const nbJeu = (await projetsDe('jeu')).length;
+const dev = await projetsDe('dev');
+const jeu = await projetsDe('jeu');
+const aLaUne = triEpingles([...dev, ...jeu].filter((p) => p.data.pinned));
 const [prenom, ...reste] = profil.nom.split(' ');
 ---
 
@@ -36,14 +34,36 @@ const [prenom, ...reste] = profil.nom.split(' ');
     <a class="porte porte-dev" href="/dev">
       <span class="mono"><span class="dot"></span>01 · Cyber, HPC, crypto, web</span>
       <span class="porte-titre">Dev</span>
-      <span class="mono">{nbDev} projets →</span>
+      <span class="mono">{dev.length} projets →</span>
     </a>
     <a class="porte porte-jeu" href="/jeux">
       <span class="mono">02 · Jeux vidéo</span>
       <span class="porte-titre">Jeux</span>
-      <span class="mono">{nbJeu} projets →</span>
+      <span class="mono">{jeu.length} projets →</span>
     </a>
   </section>
+
+  {aLaUne.length > 0 && (
+    <section class="section une">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>À la une</h2>
+          <span class="mono"><span class="dot"></span>Épinglé</span>
+        </div>
+        {aLaUne.map((p) => (
+          <a class="une-carte" href={`/projets/${p.id}`}>
+            {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
+            <div>
+              <p class="mono">{p.data.univers === 'dev' ? 'Dev' : 'Jeux'} · {p.data.date.getFullYear()}</p>
+              <h3 class="display">{p.data.title}</h3>
+              <p class="une-resume">{p.data.summary}</p>
+              <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="section" id="parcours">
     <div class="wrap">
@@ -59,9 +79,12 @@ const [prenom, ...reste] = profil.nom.split(' ');
               <li class="row">
                 <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
                 <div>
-                  <h3>{e.data.title}</h3>
+                  <h3>{e.data.title}{'pinned' in e.data && e.data.pinned && <span class="mono epingle"><span class="dot"></span>Épinglé</span>}</h3>
                   <p class="mono">{sous}{e.data.lieu && ` · ${e.data.lieu}`}</p>
                   <div class="row-body"><Content /></div>
+                  {'images' in e.data && e.data.images.length > 0 && (
+                    <div class="vignettes">{e.data.images.map((src) => <img src={src} alt="" loading="lazy" />)}</div>
+                  )}
                 </div>
                 <span class="mono meta">{periode(e.data.debut, e.data.fin)}</span>
               </li>
@@ -129,10 +152,29 @@ const [prenom, ...reste] = profil.nom.split(' ');
     margin: 0 0 96px;
   }
   .bloc + .bloc { margin-top: 80px; }
+
+  .une { background: var(--hero-bg); color: #e6e4e8; --line: #333135; --muted: #8d8b90; }
+  .une-carte {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: end;
+    padding: 32px 0;
+    border-bottom: 1px dashed var(--line);
+    text-decoration: none;
+  }
+  .une-carte:not(:has(img)) { grid-template-columns: 1fr; }
+  .une-carte img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .une-carte .mono { color: var(--muted); margin: 0 0 12px; }
+  .une-carte h3 { font-size: clamp(64px, 10vw, 150px); }
+  .une-carte:hover h3 { filter: brightness(1.2); }
+  .une-resume { font-size: clamp(18px, 2vw, 24px); max-width: 44ch; margin: 20px 0 0; }
+  .epingle { margin-left: 12px; color: var(--accent); vertical-align: middle; }
   .row-body :global(p) { margin: 10px 0 0; color: var(--text); }
 
   @media (max-width: 700px) {
     .portes { grid-template-columns: 1fr; }
+    .une-carte { grid-template-columns: 1fr; }
     .porte { min-height: 50vh; }
   }
 </style>

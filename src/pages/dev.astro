@@ -23,14 +23,18 @@ const projets = await projetsDe('dev');
       <ul class="rows">
         {projets.map((p, i) => (
           <li>
-            <a class="row" href={`/projets/${p.id}`}>
+            <a class:list={['row', { epingle: p.data.pinned }]} href={`/projets/${p.id}`}>
               <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
               <div>
+                {p.data.pinned && <p class="mono une"><span class="dot"></span>Épinglé</p>}
                 <h3>{p.data.title}</h3>
                 <p>{p.data.summary}</p>
                 <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
               </div>
-              <span class="mono meta">{p.data.date.getFullYear()}</span>
+              <span class="mono meta">
+                {p.data.date.getFullYear()}
+                {p.data.cover && <img class="vignette" src={p.data.cover} alt="" loading="lazy" />}
+              </span>
             </a>
           </li>
         ))}
@@ -44,4 +48,7 @@ const projets = await projetsDe('dev');
   .head .mono { color: var(--muted); margin: 0; }
   .titre { font-size: clamp(140px, 34vw, 460px); margin: 16px 0; }
   .sous { text-align: right; }
+  .une { color: var(--accent); margin: 0 0 8px; }
+  .row.epingle h3 { font-size: 44px; }
+  .vignette { width: 160px; aspect-ratio: 16 / 10; object-fit: cover; margin-top: 12px; margin-left: auto; }
 </style>

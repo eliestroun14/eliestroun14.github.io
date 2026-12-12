@@ -154,6 +154,9 @@ a.row:hover h3 { color: var(--accent); }
 }
 
 .prose { max-width: 68ch; font-size: 18px; }
+
+.vignettes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.vignettes img { height: 96px; width: auto; border-radius: 4px; }
 .prose a { color: var(--accent); }
 
 .footer {

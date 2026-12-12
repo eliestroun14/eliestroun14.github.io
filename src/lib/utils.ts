@@ -1,8 +1,15 @@
 import { getCollection } from 'astro:content';
 
+type Triable = { data: { pinned?: boolean; date?: Date; debut?: Date } };
+
+// Épinglés d'abord, puis du plus récent au plus ancien
+export function triEpingles<T extends Triable>(items: T[]) {
+  const quand = (i: T) => (i.data.date ?? i.data.debut ?? new Date(0)).getTime();
+  return items.sort((a, b) => Number(!!b.data.pinned) - Number(!!a.data.pinned) || quand(b) - quand(a));
+}
+
 export async function projetsDe(univers: 'dev' | 'jeu') {
-  const all = await getCollection('projets', (p) => p.data.univers === univers && !p.data.draft);
-  return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return triEpingles(await getCollection('projets', (p) => p.data.univers === univers && !p.data.draft));
 }
 
 const mois = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });

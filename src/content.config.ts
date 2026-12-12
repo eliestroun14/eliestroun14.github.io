@@ -4,6 +4,14 @@ import { z } from 'astro/zod';
 
 // Les champs ici doivent rester alignés avec .pages.yml (l'interface d'édition).
 
+// L'éditeur peut enregistrer un champ vidé comme "" ou null : on le traite comme absent
+// (sinon une date de fin vide deviendrait le 1er janvier 1970).
+const vide = (v: unknown) => (v === '' || v === null ? undefined : v);
+const texte = z.preprocess(vide, z.string().optional());
+const date = z.preprocess(vide, z.coerce.date().optional());
+const liste = z.preprocess(vide, z.array(z.string()).default([]));
+const bool = z.preprocess(vide, z.boolean().default(false));
+
 const projets = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
   schema: z.object({
@@ -11,11 +19,13 @@ const projets = defineCollection({
     summary: z.string(),
     univers: z.enum(['dev', 'jeu']),
     date: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    cover: z.string().optional(),
-    lien: z.string().optional(),
-    repo: z.string().optional(),
-    draft: z.boolean().default(false),
+    tags: liste,
+    cover: texte,
+    galerie: liste,
+    lien: texte,
+    repo: texte,
+    pinned: bool,
+    draft: bool,
   }),
 });
 
@@ -24,9 +34,11 @@ const experiences = defineCollection({
   schema: z.object({
     title: z.string(),
     entreprise: z.string(),
-    lieu: z.string().optional(),
+    lieu: texte,
     debut: z.coerce.date(),
-    fin: z.coerce.date().optional(),
+    fin: date,
+    images: liste,
+    pinned: bool,
   }),
 });
 
@@ -35,9 +47,9 @@ const etudes = defineCollection({
   schema: z.object({
     title: z.string(),
     ecole: z.string(),
-    lieu: z.string().optional(),
+    lieu: texte,
     debut: z.coerce.date(),
-    fin: z.coerce.date().optional(),
+    fin: date,
   }),
 });
 

@@ -24,7 +24,7 @@ const aplats = [
     return (
       <a class="aplat" href={`/projets/${p.id}`} style={`--bg-aplat:${c.bg};--fg-aplat:${c.fg}`}>
         {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
-        <p class="mono">{String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
+        <p class="mono">{p.data.pinned ? '★ Épinglé' : String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
         <h2>{p.data.title}</h2>
         <p class="resume">{p.data.summary}</p>
         <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>

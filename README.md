@@ -10,6 +10,8 @@ L'édition passe par [Pages CMS](https://pagescms.org) :
 2. Ouvrir ce dépôt. Les rubriques Projets, Expériences, Études et Profil apparaissent.
 3. Ajouter ou modifier un élément, puis enregistrer. Pages CMS fait un commit sur le dépôt, et l'hébergeur reconstruit le site.
 
+Cocher « Épinglé » sur un projet ou une expérience le fait passer en tête de liste. Les projets épinglés apparaissent aussi dans la section « À la une » de l'accueil.
+
 Les champs proposés dans l'interface sont définis dans `.pages.yml`. Si on ajoute un champ, il faut aussi l'ajouter dans `src/content.config.ts`.
 
 ## Organisation
@@ -20,7 +22,7 @@ Les champs proposés dans l'interface sont définis dans `.pages.yml`. Si on ajo
 | `src/content/experiences/` | Expériences professionnelles |
 | `src/content/etudes/` | Formations |
 | `src/data/profil.json` | Nom, accroche, présentation, liens |
-| `public/images/` | Images envoyées depuis l'interface |
+| `public/images/` | Images envoyées depuis l'interface (couverture et galerie des projets, images des expériences) |
 | `src/styles/global.css` | Couleurs et polices de chaque univers |
 
 ## Lancer en local
