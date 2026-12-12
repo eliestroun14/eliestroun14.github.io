@@ -5,6 +5,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource-variable/space-grotesk';
 import '../styles/global.css';
 import profil from '../data/profil.json';
+import Split from '../components/Split.astro';
 
 interface Props {
   title?: string;
@@ -28,8 +29,26 @@ const liens = [
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title ? `${title} · ${profil.nom}` : profil.nom}</title>
     <meta name="description" content={description} />
+    <script is:inline>
+      // Avant l'affichage : décide si on joue l'intro (arrivée depuis l'extérieur ou rechargement).
+      (() => {
+        const d = document.documentElement;
+        d.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const nav = performance.getEntriesByType('navigation')[0];
+        const interne = document.referrer && new URL(document.referrer).origin === location.origin;
+        if (!interne || (nav && nav.type === 'reload')) d.classList.add('intro');
+        else d.classList.add('interne');
+      })();
+    </script>
   </head>
   <body data-theme={theme}>
+    <div class="intro-ecran" aria-hidden="true">
+      <span class="mono intro-label"><span class="dot"></span>Portfolio</span>
+      <Split text={profil.nom} class="display intro-nom" />
+      <span class="intro-compteur">000</span>
+    </div>
+
     <nav class="nav mono" aria-label="Navigation principale">
       <a href="/"><span class="dot"></span>{profil.nom}</a>
       <ul>
@@ -51,6 +70,44 @@ const liens = [
         </span>
       </div>
     </footer>
+
+    <script>
+      const d = document.documentElement;
+
+      // Intro : compteur 000 → 100, puis le rideau remonte.
+      if (d.classList.contains('intro')) {
+        const ecran = document.querySelector<HTMLElement>('.intro-ecran')!;
+        const compteur = ecran.querySelector('.intro-compteur')!;
+        const debut = performance.now();
+        const duree = 1400;
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - debut) / duree);
+          compteur.textContent = String(Math.round(p * p * (3 - 2 * p) * 100)).padStart(3, '0');
+          if (p < 1) requestAnimationFrame(tick);
+          else d.classList.add('intro-fin');
+        };
+        requestAnimationFrame(tick);
+        ecran.addEventListener('transitionend', (e) => {
+          if (e.target === ecran) d.classList.remove('intro', 'intro-fin');
+        });
+      }
+
+      // Apparition au scroll : les éléments [data-reveal] arrivent en cascade quand ils entrent à l'écran.
+      const io = new IntersectionObserver(
+        (entries) => {
+          let n = 0;
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const el = e.target as HTMLElement;
+            el.style.setProperty('--d', String(n++));
+            el.classList.add('in');
+            io.unobserve(el);
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>
 

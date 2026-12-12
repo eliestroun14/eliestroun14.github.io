@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
 
 export async function getStaticPaths() {
   const projets = await getCollection('projets', (p) => !p.data.draft);
@@ -15,40 +16,44 @@ const retour = p.data.univers === 'dev' ? { href: '/dev', label: 'Dev' } : { hre
 <Base title={p.data.title} theme={p.data.univers} description={p.data.summary}>
   <article class="wrap">
     <a class="mono retour" href={retour.href}>← {retour.label}</a>
-    <h1 class="display titre">{p.data.title}</h1>
-    <div class="infos mono">
+    <Split as="h1" text={p.data.title} class="display titre" vt={`p-${p.id}`} />
+    <div class="infos mono" data-reveal>
       <span><span class="dot"></span>{p.data.date.getFullYear()}</span>
       {p.data.tags.map((t) => <span class="tag">{t}</span>)}
       {p.data.repo && <a href={p.data.repo}>Code →</a>}
       {p.data.lien && <a href={p.data.lien}>Voir →</a>}
     </div>
-    <p class="resume">{p.data.summary}</p>
-    {p.data.cover && <img src={p.data.cover} alt="" />}
-    <div class="prose"><Content /></div>
+    <p class="resume" data-reveal>{p.data.summary}</p>
+    {p.data.cover && <div class="cover" data-reveal><img src={p.data.cover} alt="" /></div>}
+    <div class="prose" data-reveal><Content /></div>
     {p.data.galerie.length > 0 && (
       <div class="galerie">
-        {p.data.galerie.map((src) => <a href={src}><img src={src} alt="" loading="lazy" /></a>)}
+        {p.data.galerie.map((src) => <a href={src} data-reveal><img src={src} alt="" loading="lazy" /></a>)}
       </div>
     )}
   </article>
 </Base>
 
 <style>
-  article { padding: 140px 24px 96px; }
-  .retour { color: var(--muted); text-decoration: none; }
-  .titre { font-size: clamp(64px, 11vw, 160px); margin: 32px 0; }
+  article { padding: 160px 32px 140px; }
+  .retour { color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  .retour:hover { color: var(--accent); }
+  :global(.titre) { font-size: clamp(64px, 11vw, 160px); margin: 40px 0 48px; }
   .infos {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 16px;
     align-items: center;
-    padding: 16px 0;
+    padding: 20px 0;
     border-block: 1px dashed var(--line);
     color: var(--muted);
   }
   .infos a { color: var(--accent); }
-  .resume { font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.03em; line-height: 1.25; max-width: 36ch; margin: 48px 0; }
-  img { margin: 0 0 48px; border-radius: 8px; }
-  .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 64px; }
-  .galerie img { margin: 0; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .resume { font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.035em; line-height: 1.2; max-width: 32ch; margin: 80px 0; }
+  .cover { overflow: hidden; border-radius: 8px; margin: 0 0 80px; }
+  .cover img { width: 100%; }
+  .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 96px; }
+  .galerie a { overflow: hidden; border-radius: 8px; }
+  .galerie img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 1s var(--ease); }
+  .galerie a:hover img { transform: scale(1.06); }
 </style>

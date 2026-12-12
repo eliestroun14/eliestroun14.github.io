@@ -1,0 +1,28 @@
+---
+// Découpe un titre en lettres pour l'animation d'apparition (voir .split dans global.css).
+// Une ligne par "\n". Le texte complet reste lisible par les lecteurs d'écran via aria-label.
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'span' | 'div';
+  class?: string;
+  vt?: string; // view-transition-name, pour que le titre se déplace d'une page à l'autre
+}
+const { text, as: Tag = 'span', class: cls, vt } = Astro.props;
+let i = 0;
+const lignes = text.split('\n').map((ligne) =>
+  ligne.split(' ').map((mot) => [...mot].map((c) => ({ c, i: i++ }))),
+);
+---
+
+<Tag class:list={['split', cls, { vt }]} aria-label={text.replaceAll('\n', ' ')} style={vt && `view-transition-name: ${vt}`}>
+  {lignes.map((mots) => (
+    <span class="line" aria-hidden="true">
+      {mots.map((lettres, m) => (
+        <>
+          {m > 0 && ' '}
+          <span class="w">{lettres.map(({ c, i }) => <span class="l" style={`--i:${i}`}>{c}</span>)}</span>
+        </>
+      ))}
+    </span>
+  ))}
+</Tag>

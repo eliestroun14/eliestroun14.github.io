@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
 import { projetsDe } from '../lib/utils';
 
 const projets = await projetsDe('dev');
@@ -8,31 +9,31 @@ const projets = await projetsDe('dev');
 <Base title="Dev" theme="dev" description="Projets cyber, HPC, crypto et web.">
   <section class="head">
     <div class="wrap">
-      <p class="mono"><span class="dot"></span>Univers 01 · {projets.length} projets</p>
-      <h1 class="display titre">Dev</h1>
-      <p class="mono sous">Cyber / HPC / Crypto / Web</p>
+      <p class="mono arrive"><span class="dot"></span>Univers 01 · {projets.length} projets</p>
+      <Split as="h1" text="Dev" class="display titre" />
+      <p class="mono sous arrive">Cyber / HPC / Crypto / Web</p>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>Projets</h2>
         <span class="mono">Index</span>
       </div>
       <ul class="rows">
         {projets.map((p, i) => (
-          <li>
+          <li data-reveal>
             <a class:list={['row', { epingle: p.data.pinned }]} href={`/projets/${p.id}`}>
               <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 {p.data.pinned && <p class="mono une"><span class="dot"></span>Épinglé</p>}
-                <h3>{p.data.title}</h3>
+                <h3 style={`view-transition-name: p-${p.id}`}>{p.data.title}</h3>
                 <p>{p.data.summary}</p>
                 <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
               </div>
               <span class="mono meta">
-                {p.data.date.getFullYear()}
+                {p.data.date.getFullYear()}<span class="fleche">→</span>
                 {p.data.cover && <img class="vignette" src={p.data.cover} alt="" loading="lazy" />}
               </span>
             </a>
@@ -44,11 +45,22 @@ const projets = await projetsDe('dev');
 </Base>
 
 <style>
-  .head { padding: 160px 0 24px; border-bottom: 1px solid var(--line); }
+  .head { padding: 160px 0 32px; border-bottom: 1px solid var(--line); overflow: hidden; }
   .head .mono { color: var(--muted); margin: 0; }
-  .titre { font-size: clamp(140px, 34vw, 460px); margin: 16px 0; }
+  :global(.titre) { font-size: clamp(140px, 34vw, 460px); margin: 16px 0; }
   .sous { text-align: right; }
-  .une { color: var(--accent); margin: 0 0 8px; }
-  .row.epingle h3 { font-size: 44px; }
-  .vignette { width: 160px; aspect-ratio: 16 / 10; object-fit: cover; margin-top: 12px; margin-left: auto; }
+  .js .arrive { opacity: 0; animation: apparait 1s var(--ease) forwards; animation-delay: calc(var(--base) + 300ms); }
+  @keyframes apparait { from { transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  .une { color: var(--accent); margin: 0 0 12px; }
+  .row.epingle { padding: 64px 0; }
+  .row.epingle h3 { font-size: clamp(40px, 5vw, 64px); }
+  .vignette {
+    width: 200px;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    margin: 16px 0 0 auto;
+    transition: transform 0.8s var(--ease);
+  }
+  a.row:hover .vignette { transform: scale(1.06) rotate(-2deg); }
 </style>

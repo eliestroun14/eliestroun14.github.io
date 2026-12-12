@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
 import { projetsDe } from '../lib/utils';
 
 const projets = await projetsDe('jeu');
-// Chaque projet est un aplat de couleur, en alternance
+// Chaque projet est un aplat de couleur plein écran ; en scrollant, ils s'empilent les uns sur les autres
 const aplats = [
   { bg: '#ff77c9', fg: '#322312' },
   { bg: '#470b64', fg: '#ff77c9' },
@@ -14,20 +15,23 @@ const aplats = [
 
 <Base title="Jeux" theme="jeu" description="Projets jeux vidéo.">
   <section class="head">
-    <p class="mono">Univers 02 · {projets.length} projets</p>
-    <h1 class="display titre">Jeux</h1>
-    <p class="mono">Gameplay / Moteurs / Game jams</p>
+    <p class="mono arrive">Univers 02 · {projets.length} projets</p>
+    <Split as="h1" text="Jeux" class="display titre" />
+    <p class="mono arrive">Gameplay / Moteurs / Game jams</p>
   </section>
 
   {projets.map((p, i) => {
     const c = aplats[i % aplats.length];
     return (
       <a class="aplat" href={`/projets/${p.id}`} style={`--bg-aplat:${c.bg};--fg-aplat:${c.fg}`}>
-        {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
-        <p class="mono">{p.data.pinned ? '★ Épinglé' : String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
-        <h2>{p.data.title}</h2>
-        <p class="resume">{p.data.summary}</p>
-        <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
+        <div class="aplat-contenu" data-reveal>
+          {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
+          <p class="mono">{p.data.pinned ? '★ Épinglé' : String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
+          <h2 style={`view-transition-name: p-${p.id}`}>{p.data.title}</h2>
+          <p class="resume">{p.data.summary}</p>
+          <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
+          <span class="mono voir">Voir le projet →</span>
+        </div>
       </a>
     );
   })}
@@ -35,7 +39,7 @@ const aplats = [
 
 <style>
   .head {
-    min-height: 90svh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -43,33 +47,41 @@ const aplats = [
     gap: 24px;
     text-align: center;
     padding: 120px 24px 64px;
+    overflow: hidden;
   }
   .head .mono { color: var(--muted); margin: 0; }
-  .titre { font-size: clamp(120px, 26vw, 380px); }
+  :global(.titre) { font-size: clamp(120px, 26vw, 380px); }
+  .js .arrive { opacity: 0; animation: apparait 1s var(--ease) forwards; animation-delay: calc(var(--base) + 300ms); }
+  @keyframes apparait { from { transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
   .aplat {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    text-align: center;
-    gap: 16px;
-    padding: 120px 24px;
+    justify-content: center;
+    padding: 120px 32px;
     background: var(--bg-aplat);
     color: var(--fg-aplat);
     text-decoration: none;
+    box-shadow: 0 -30px 80px rgba(0, 0, 0, 0.35);
   }
+  .aplat-contenu { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; }
   .aplat h2 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(56px, 9vw, 120px);
-    letter-spacing: -0.05em;
+    font-size: clamp(64px, 11vw, 160px);
+    letter-spacing: -0.06em;
     line-height: 0.9;
-    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.8s var(--ease);
   }
-  .aplat:hover h2 { transform: scale(1.04); }
+  .aplat:hover h2 { transform: scale(1.05) rotate(-1.5deg); }
   .aplat .mono { margin: 0; opacity: 0.75; }
-  .aplat .resume { max-width: 46ch; margin: 0; font-size: 19px; }
-  .aplat img { max-width: min(720px, 100%); border-radius: 8px; }
+  .aplat .resume { max-width: 46ch; margin: 0; font-size: 20px; }
+  .aplat img { max-width: min(640px, 100%); max-height: 40vh; object-fit: cover; border-radius: 8px; }
   .aplat .tag { border-color: currentColor; }
+  .voir { margin-top: 12px !important; transition: letter-spacing 0.6s var(--ease); }
+  .aplat:hover .voir { letter-spacing: 0.2em; }
 </style>
