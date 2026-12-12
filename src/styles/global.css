@@ -1,0 +1,175 @@
+/* Thèmes : chaque univers ne change que ces variables. */
+:root {
+  --bg: #f8f8f8;
+  --surface: #ffffff;
+  --text: #3c3a3e;
+  --muted: #7b7a7c;
+  --line: #c9c7cc;
+  --accent: #ff6436;
+  --hero-bg: #161616;
+  --font-display: 'Anton', 'Bebas Neue', sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --display-fill: linear-gradient(180deg, #f1f1f1 10%, #7b7a7c 65%, #3c3a3e 100%);
+}
+
+[data-theme='dev'] {
+  --bg: #161616;
+  --surface: #1e1e1e;
+  --text: #e6e4e8;
+  --muted: #8d8b90;
+  --line: #333135;
+  --hero-bg: #0e0e0e;
+}
+
+[data-theme='jeu'] {
+  --bg: #322312;
+  --surface: #470b64;
+  --text: #ffdfef;
+  --muted: #c9a9bd;
+  --line: #5b4f41;
+  --accent: #ff77c9;
+  --hero-bg: #322312;
+  --font-display: 'Space Grotesk Variable', 'Inter Tight', sans-serif;
+  --display-fill: linear-gradient(180deg, #ff77c9, #ff77c9);
+}
+
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 17px/1.45 var(--font-body);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* Petite couche "système" en monospace, commune à tous les univers */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+
+/* Titres monumentaux */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  margin: 0;
+  padding-top: 0.12em; /* sinon les accents sortent de la zone du dégradé et disparaissent */
+  background: var(--display-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme='jeu'] .display {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  text-transform: none;
+  line-height: 0.9;
+}
+
+/* Navigation */
+.nav {
+  position: fixed;
+  inset: 16px 16px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.nav a { text-decoration: none; }
+.nav ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.nav ul a {
+  display: block;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+}
+.nav ul a:hover, .nav ul a[aria-current='page'] { background: #fff; color: #000; }
+
+/* Sections */
+.section { padding: 96px 0; }
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+/* Liste de lignes (projets dev, parcours) */
+.rows { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 20px 0;
+  border-bottom: 1px dashed var(--line);
+  text-decoration: none;
+}
+.row .num { color: var(--muted); }
+.row h3 { margin: 0 0 6px; font-size: 26px; font-weight: 500; letter-spacing: -0.03em; }
+.row p { margin: 0; color: var(--muted); max-width: 60ch; }
+.row .meta { text-align: right; color: var(--muted); }
+a.row:hover h3 { color: var(--accent); }
+
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.tag {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.prose { max-width: 68ch; font-size: 18px; }
+.prose a { color: var(--accent); }
+
+.footer {
+  padding: 48px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 700px) {
+  .row { grid-template-columns: 1fr; gap: 4px; }
+  .row .meta { text-align: left; }
+  .nav { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+}

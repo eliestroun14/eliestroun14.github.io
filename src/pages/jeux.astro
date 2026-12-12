@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { projetsDe } from '../lib/utils';
+
+const projets = await projetsDe('jeu');
+// Chaque projet est un aplat de couleur, en alternance
+const aplats = [
+  { bg: '#ff77c9', fg: '#322312' },
+  { bg: '#470b64', fg: '#ff77c9' },
+  { bg: '#ffc2e1', fg: '#322312' },
+  { bg: '#322312', fg: '#ff77c9' },
+];
+---
+
+<Base title="Jeux" theme="jeu" description="Projets jeux vidéo.">
+  <section class="head">
+    <p class="mono">Univers 02 · {projets.length} projets</p>
+    <h1 class="display titre">Jeux</h1>
+    <p class="mono">Gameplay / Moteurs / Game jams</p>
+  </section>
+
+  {projets.map((p, i) => {
+    const c = aplats[i % aplats.length];
+    return (
+      <a class="aplat" href={`/projets/${p.id}`} style={`--bg-aplat:${c.bg};--fg-aplat:${c.fg}`}>
+        {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
+        <p class="mono">{String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
+        <h2>{p.data.title}</h2>
+        <p class="resume">{p.data.summary}</p>
+        <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
+      </a>
+    );
+  })}
+</Base>
+
+<style>
+  .head {
+    min-height: 90svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    text-align: center;
+    padding: 120px 24px 64px;
+  }
+  .head .mono { color: var(--muted); margin: 0; }
+  .titre { font-size: clamp(120px, 26vw, 380px); }
+
+  .aplat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    padding: 120px 24px;
+    background: var(--bg-aplat);
+    color: var(--fg-aplat);
+    text-decoration: none;
+  }
+  .aplat h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(56px, 9vw, 120px);
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .aplat:hover h2 { transform: scale(1.04); }
+  .aplat .mono { margin: 0; opacity: 0.75; }
+  .aplat .resume { max-width: 46ch; margin: 0; font-size: 19px; }
+  .aplat img { max-width: min(720px, 100%); border-radius: 8px; }
+  .aplat .tag { border-color: currentColor; }
+</style>

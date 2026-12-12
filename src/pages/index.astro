@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import profil from '../data/profil.json';
+import { periode, projetsDe } from '../lib/utils';
+
+const parDate = (a: { data: { debut: Date } }, b: { data: { debut: Date } }) =>
+  b.data.debut.getTime() - a.data.debut.getTime();
+
+const experiences = (await getCollection('experiences')).sort(parDate);
+const etudes = (await getCollection('etudes')).sort(parDate);
+const parcours = await Promise.all(
+  [
+    { titre: 'Expériences', items: experiences.map((e) => ({ e, sous: e.data.entreprise })) },
+    { titre: 'Études', items: etudes.map((e) => ({ e, sous: e.data.ecole })) },
+  ].map(async (bloc) => ({
+    ...bloc,
+    items: await Promise.all(bloc.items.map(async (i) => ({ ...i, Content: (await render(i.e)).Content }))),
+  })),
+);
+const nbDev = (await projetsDe('dev')).length;
+const nbJeu = (await projetsDe('jeu')).length;
+const [prenom, ...reste] = profil.nom.split(' ');
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <p class="mono status"><span class="dot"></span>Portfolio · {new Date().getFullYear()}</p>
+      <h1 class="display hero-title">{prenom}<br />{reste.join(' ')}</h1>
+      <p class="hero-accroche">{profil.accroche}</p>
+    </div>
+  </section>
+
+  <section class="portes" aria-label="Univers">
+    <a class="porte porte-dev" href="/dev">
+      <span class="mono"><span class="dot"></span>01 · Cyber, HPC, crypto, web</span>
+      <span class="porte-titre">Dev</span>
+      <span class="mono">{nbDev} projets →</span>
+    </a>
+    <a class="porte porte-jeu" href="/jeux">
+      <span class="mono">02 · Jeux vidéo</span>
+      <span class="porte-titre">Jeux</span>
+      <span class="mono">{nbJeu} projets →</span>
+    </a>
+  </section>
+
+  <section class="section" id="parcours">
+    <div class="wrap">
+      <p class="intro">{profil.intro}</p>
+      {parcours.map((bloc, b) => (
+        <div class="bloc">
+          <div class="section-head">
+            <h2>{bloc.titre}</h2>
+            <span class="mono">0{b + 1}</span>
+          </div>
+          <ul class="rows">
+            {bloc.items.map(({ e, sous, Content }, i) => (
+              <li class="row">
+                <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{e.data.title}</h3>
+                  <p class="mono">{sous}{e.data.lieu && ` · ${e.data.lieu}`}</p>
+                  <div class="row-body"><Content /></div>
+                </div>
+                <span class="mono meta">{periode(e.data.debut, e.data.fin)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background: var(--hero-bg);
+    color: #f1f1f1;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding: 120px 0 48px;
+  }
+  .status { color: #a2a2a2; margin: 0 0 24px; }
+  .hero-title { font-size: clamp(96px, 21vw, 300px); }
+  .hero-accroche {
+    font-size: clamp(20px, 2.4vw, 28px);
+    max-width: 30ch;
+    margin: 32px 0 0;
+    color: #a2a2a2;
+  }
+
+  .portes { display: grid; grid-template-columns: 1fr 1fr; }
+  .porte {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    min-height: 70vh;
+    padding: 32px 24px;
+    text-decoration: none;
+    overflow: hidden;
+    transition: flex-grow 0.4s;
+  }
+  .porte-titre { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: left bottom; }
+  .porte:hover .porte-titre { transform: scale(1.06); }
+  .porte-dev { background: #0e0e0e; color: #e6e4e8; border-top: 1px solid #333135; }
+  .porte-dev .porte-titre {
+    font-family: var(--font-display);
+    font-size: clamp(96px, 16vw, 240px);
+    line-height: 0.8;
+    text-transform: uppercase;
+  }
+  .porte-jeu { background: #ff77c9; color: #322312; --accent: #322312; }
+  .porte-jeu .porte-titre {
+    font-family: 'Space Grotesk Variable', sans-serif;
+    font-weight: 700;
+    font-size: clamp(96px, 15vw, 220px);
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+  }
+
+  .intro {
+    font-size: clamp(24px, 3vw, 36px);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    max-width: 32ch;
+    margin: 0 0 96px;
+  }
+  .bloc + .bloc { margin-top: 80px; }
+  .row-body :global(p) { margin: 10px 0 0; color: var(--text); }
+
+  @media (max-width: 700px) {
+    .portes { grid-template-columns: 1fr; }
+    .porte { min-height: 50vh; }
+  }
+</style>

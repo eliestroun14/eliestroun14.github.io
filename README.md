@@ -1,0 +1,37 @@
+# Portfolio
+
+Site perso construit avec [Astro](https://astro.build). Le contenu (projets, expériences, études, profil) est séparé du code : chaque élément est un fichier Markdown ou JSON, et le site génère les pages tout seul.
+
+## Modifier le contenu sans toucher au code
+
+L'édition passe par [Pages CMS](https://pagescms.org) :
+
+1. Aller sur https://app.pagescms.org et se connecter avec GitHub.
+2. Ouvrir ce dépôt. Les rubriques Projets, Expériences, Études et Profil apparaissent.
+3. Ajouter ou modifier un élément, puis enregistrer. Pages CMS fait un commit sur le dépôt, et l'hébergeur reconstruit le site.
+
+Les champs proposés dans l'interface sont définis dans `.pages.yml`. Si on ajoute un champ, il faut aussi l'ajouter dans `src/content.config.ts`.
+
+## Organisation
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/content/projets/` | Un fichier par projet. Le champ `univers` (`dev` ou `jeu`) décide de la page où il apparaît. |
+| `src/content/experiences/` | Expériences professionnelles |
+| `src/content/etudes/` | Formations |
+| `src/data/profil.json` | Nom, accroche, présentation, liens |
+| `public/images/` | Images envoyées depuis l'interface |
+| `src/styles/global.css` | Couleurs et polices de chaque univers |
+
+## Lancer en local
+
+```sh
+npm install
+npm run dev
+```
+
+Le site est alors sur http://localhost:4321. `npm run build` génère le site statique dans `dist/`.
+
+## Hébergement
+
+Le site est entièrement statique : il peut être servi par Cloudflare Pages, Netlify ou GitHub Pages (commande de build `npm run build`, dossier `dist`), ou plus tard par n'importe quel serveur web (nginx, Caddy) sur un home lab.

@@ -1,0 +1,59 @@
+---
+import '@fontsource/anton';
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/space-grotesk';
+import '../styles/global.css';
+import profil from '../data/profil.json';
+
+interface Props {
+  title?: string;
+  theme?: 'accueil' | 'dev' | 'jeu';
+  description?: string;
+}
+const { title, theme = 'accueil', description = profil.accroche } = Astro.props;
+const path = Astro.url.pathname;
+const liens = [
+  { href: '/dev', label: 'Dev' },
+  { href: '/jeux', label: 'Jeux' },
+  { href: '/#parcours', label: 'Parcours' },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title ? `${title} · ${profil.nom}` : profil.nom}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body data-theme={theme}>
+    <nav class="nav mono" aria-label="Navigation principale">
+      <a href="/"><span class="dot"></span>{profil.nom}</a>
+      <ul>
+        {liens.map((l) => (
+          <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <main>
+      <slot />
+    </main>
+    <footer class="footer mono">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} {profil.nom}</span>
+        <span>
+          {profil.email && <a href={`mailto:${profil.email}`}>Email</a>}
+          {profil.github && <a href={profil.github}>GitHub</a>}
+          {profil.linkedin && <a href={profil.linkedin}>LinkedIn</a>}
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .footer span { display: flex; gap: 16px; }
+</style>

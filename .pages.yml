@@ -1,0 +1,106 @@
+# Configuration de l'interface d'édition Pages CMS (https://pagescms.org).
+# Les champs doivent rester alignés avec src/content.config.ts.
+
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: projets
+    label: Projets
+    type: collection
+    path: src/content/projets
+    filename: '{primary}.md'
+    view:
+      fields: [title, univers, date, draft]
+      primary: title
+      sort: [date, title]
+      search: [title, tags]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Titre
+        type: string
+        required: true
+      - name: summary
+        label: Résumé (une ou deux phrases)
+        type: text
+        required: true
+      - name: univers
+        label: Univers
+        type: select
+        required: true
+        options:
+          values:
+            - { value: dev, label: Dev (cyber, HPC, crypto, web) }
+            - { value: jeu, label: Jeux vidéo }
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: cover
+        label: Image de couverture
+        type: image
+      - name: lien
+        label: Lien (démo, itch.io...)
+        type: string
+      - name: repo
+        label: Dépôt de code
+        type: string
+      - name: draft
+        label: Brouillon (caché sur le site)
+        type: boolean
+        default: false
+      - name: body
+        label: Description détaillée
+        type: rich-text
+
+  - name: experiences
+    label: Expériences
+    type: collection
+    path: src/content/experiences
+    filename: '{primary}.md'
+    view:
+      fields: [title, entreprise, debut]
+      primary: title
+    fields:
+      - { name: title, label: Poste, type: string, required: true }
+      - { name: entreprise, label: Entreprise, type: string, required: true }
+      - { name: lieu, label: Lieu, type: string }
+      - { name: debut, label: Début, type: date, required: true }
+      - { name: fin, label: Fin (vide si en cours), type: date }
+      - { name: body, label: Description, type: rich-text }
+
+  - name: etudes
+    label: Études
+    type: collection
+    path: src/content/etudes
+    filename: '{primary}.md'
+    view:
+      fields: [title, ecole, debut]
+      primary: title
+    fields:
+      - { name: title, label: Diplôme ou formation, type: string, required: true }
+      - { name: ecole, label: École, type: string, required: true }
+      - { name: lieu, label: Lieu, type: string }
+      - { name: debut, label: Début, type: date, required: true }
+      - { name: fin, label: Fin (vide si en cours), type: date }
+      - { name: body, label: Description, type: rich-text }
+
+  - name: profil
+    label: Profil
+    type: file
+    path: src/data/profil.json
+    fields:
+      - { name: nom, label: Nom, type: string, required: true }
+      - { name: accroche, label: Accroche, type: string }
+      - { name: intro, label: Présentation, type: text }
+      - { name: email, label: Email, type: string }
+      - { name: github, label: GitHub, type: string }
+      - { name: linkedin, label: LinkedIn, type: string }
