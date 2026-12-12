@@ -46,4 +46,8 @@ Le site est alors sur http://localhost:4321. `npm run build` génère le site st
 
 ## Hébergement
 
-Le site est entièrement statique : il peut être servi par Cloudflare Pages, Netlify ou GitHub Pages (commande de build `npm run build`, dossier `dist`), ou plus tard par n'importe quel serveur web (nginx, Caddy) sur un home lab.
+Le site est publié sur GitHub Pages : https://eliestroun14.github.io
+
+À chaque commit sur `main` (y compris depuis Pages CMS), le workflow `.github/workflows/deploy.yml` reconstruit le site et le met en ligne en une à deux minutes. L'avancement se suit dans l'onglet Actions du dépôt.
+
+Le site est entièrement statique (commande de build `npm run build`, dossier `dist`) : il pourra plus tard être servi par n'importe quel serveur web (nginx, Caddy) sur un home lab.
