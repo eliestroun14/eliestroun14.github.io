@@ -1,8 +1,8 @@
 ---
 title: "Workshops d'initiation"
 type: atelier
-date: 2024-07-01
-fin: 2025-08-31
+date: 2024-09-01
+fin: 2025-01-31
 lieu: Epitech Rennes
 role: "Organisateur et intervenant, avec PoC Innovation"
 ---
