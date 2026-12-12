@@ -8,5 +8,6 @@ export async function projetsDe(univers: 'dev' | 'jeu') {
 const mois = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });
 
 export function periode(debut: Date, fin?: Date) {
+  if (fin && mois.format(fin) === mois.format(debut)) return mois.format(debut);
   return `${mois.format(debut)} → ${fin ? mois.format(fin) : "aujourd'hui"}`;
 }

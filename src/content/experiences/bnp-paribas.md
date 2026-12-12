@@ -1,0 +1,8 @@
+---
+title: Développeur Full Stack
+entreprise: BNP Paribas
+lieu: Valmy, Montreuil
+debut: 2024-07-01
+fin: 2024-12-31
+---
+Développement full stack sur une plateforme interne en Angular, Java et Spring Boot, au sein d'une équipe en Scrum. Une première expérience des processus et des contraintes d'une grande organisation.

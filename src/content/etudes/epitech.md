@@ -1,7 +1,8 @@
 ---
 title: Programme Grande École
 ecole: Epitech
-lieu: France
+lieu: Rennes
 debut: 2023-09-01
+fin: 2028-06-30
 ---
-Spécialités, projets marquants, à compléter.
+Spécialisation ingénierie logicielle et applications lourdes. Modules de cybersécurité suivis de la première à la troisième année.
