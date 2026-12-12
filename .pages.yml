@@ -1,5 +1,6 @@
 # Configuration de l'interface d'édition Pages CMS (https://pagescms.org).
 # Les champs doivent rester alignés avec src/content.config.ts.
+# Les champs « (anglais) » sont facultatifs : vides, le site anglais affiche le texte français.
 
 media:
   input: public/images
@@ -24,10 +25,12 @@ content:
         label: Titre
         type: string
         required: true
+      - { name: title_en, label: Titre (anglais), type: string }
       - name: summary
         label: Résumé (une ou deux phrases)
         type: text
         required: true
+      - { name: summary_en, label: Résumé (anglais), type: text }
       - name: univers
         label: Univers
         type: select
@@ -69,6 +72,7 @@ content:
       - name: body
         label: Description détaillée
         type: rich-text
+      - { name: body_en, label: Description détaillée (anglais), type: rich-text }
 
   - name: experiences
     label: Expériences
@@ -80,6 +84,7 @@ content:
       primary: title
     fields:
       - { name: title, label: Poste, type: string, required: true }
+      - { name: title_en, label: Poste (anglais), type: string }
       - { name: entreprise, label: Entreprise, type: string, required: true }
       - { name: lieu, label: Lieu, type: string }
       - { name: debut, label: Début, type: date, required: true }
@@ -87,6 +92,7 @@ content:
       - { name: images, label: Images, type: image, options: { multiple: true } }
       - { name: pinned, label: Épinglé (affiché en premier), type: boolean, default: false }
       - { name: body, label: Description, type: rich-text }
+      - { name: body_en, label: Description (anglais), type: rich-text }
 
   - name: etudes
     label: Études
@@ -98,12 +104,14 @@ content:
       primary: title
     fields:
       - { name: title, label: Diplôme ou formation, type: string, required: true }
+      - { name: title_en, label: Diplôme ou formation (anglais), type: string }
       - { name: ecole, label: École, type: string, required: true }
       - { name: lieu, label: Lieu, type: string }
       - { name: debut, label: Début, type: date, required: true }
       - { name: fin, label: Fin (vide si en cours), type: date }
       - { name: images, label: Images (diplôme, certificat...), type: image, options: { multiple: true } }
       - { name: body, label: Description, type: rich-text }
+      - { name: body_en, label: Description (anglais), type: rich-text }
 
   - name: evenements
     label: Événements
@@ -119,6 +127,7 @@ content:
         order: desc
     fields:
       - { name: title, label: Nom de l'événement, type: string, required: true }
+      - { name: title_en, label: Nom de l'événement (anglais), type: string }
       - name: type
         label: Type
         type: select
@@ -135,12 +144,15 @@ content:
       - { name: fin, label: Fin (vide si un seul jour, ou en cours pour une association), type: date }
       - { name: lieu, label: Lieu, type: string }
       - { name: role, label: Rôle ou équipe, type: string }
+      - { name: role_en, label: Rôle ou équipe (anglais), type: string }
       - { name: resultat, label: "Résultat (ex : 2e place)", type: string }
+      - { name: resultat_en, label: Résultat (anglais), type: string }
       - { name: projet, label: "Projet lié (nom du fichier du projet, ex : fatefi)", type: string }
       - { name: lien, label: Lien externe, type: string }
       - { name: images, label: Images, type: image, options: { multiple: true } }
       - { name: pinned, label: Épinglé (affiché en premier), type: boolean, default: false }
       - { name: body, label: Description, type: rich-text }
+      - { name: body_en, label: Description (anglais), type: rich-text }
 
   - name: profil
     label: Profil
@@ -149,7 +161,9 @@ content:
     fields:
       - { name: nom, label: Nom, type: string, required: true }
       - { name: accroche, label: Accroche, type: string }
+      - { name: accroche_en, label: Accroche (anglais), type: string }
       - { name: intro, label: Présentation, type: text }
+      - { name: intro_en, label: Présentation (anglais), type: text }
       - { name: email, label: Email, type: string }
       - { name: github, label: GitHub, type: string }
       - { name: linkedin, label: LinkedIn, type: string }

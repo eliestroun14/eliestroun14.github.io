@@ -1,38 +1,38 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import Split from '../components/Split.astro';
-import profil from '../data/profil.json';
-import { periode, projetsDe, triEpingles } from '../lib/utils';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
+import Corps from '../../components/Corps.astro';
+import { chemins, enFrancais, langDe, t, tr, url } from '../../lib/i18n';
+import profil from '../../data/profil.json';
+import { periode, projetsDe, triEpingles } from '../../lib/utils';
+
+export const getStaticPaths = () => chemins;
+const lang = langDe(Astro.params.lang);
 
 const experiences = triEpingles(await getCollection('experiences'));
 const etudes = triEpingles(await getCollection('etudes'));
-const parcours = await Promise.all(
-  [
-    { titre: 'Expériences', items: experiences.map((e) => ({ e, sous: e.data.entreprise })) },
-    { titre: 'Études', items: etudes.map((e) => ({ e, sous: e.data.ecole })) },
-  ].map(async (bloc) => ({
-    ...bloc,
-    items: await Promise.all(bloc.items.map(async (i) => ({ ...i, Content: (await render(i.e)).Content }))),
-  })),
-);
+const parcours = [
+  { titre: t(lang, 'Expériences'), items: experiences.map((e) => ({ e, sous: e.data.entreprise })) },
+  { titre: t(lang, 'Études'), items: etudes.map((e) => ({ e, sous: e.data.ecole })) },
+];
 const dev = await projetsDe('dev');
 const jeu = await projetsDe('jeu');
 const aLaUne = triEpingles([...dev, ...jeu].filter((p) => p.data.pinned));
 const [prenom, ...reste] = profil.nom.split(' ');
 // Chaque mot de la présentation s'éclaire à son tour pendant le scroll
-const motsIntro = profil.intro.split(' ');
-const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', 'Multijoueur', 'C++'];
+const motsIntro = tr(lang, profil, 'intro').split(' ');
+const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', 'Multijoueur', 'C++'].map((m) => t(lang, m));
 ---
 
-<Base>
+<Base lang={lang}>
   <section class="hero">
     <div class="wrap hero-contenu">
       <p class="mono status arrive" style="--n:0"><span class="dot"></span>Portfolio · {new Date().getFullYear()}</p>
       <Split as="h1" text={`${prenom}\n${reste.join(' ')}`} class="display hero-title" />
       <div class="hero-bas">
-        <p class="hero-accroche arrive" style="--n:1">{profil.accroche}</p>
-        <a class="mono defiler arrive" style="--n:2" href="#univers">Défiler ↓</a>
+        <p class="hero-accroche arrive" style="--n:1" lang={enFrancais(lang, profil, 'accroche')}>{tr(lang, profil, 'accroche')}</p>
+        <a class="mono defiler arrive" style="--n:2" href="#univers">{t(lang, 'Défiler ↓')}</a>
       </div>
     </div>
   </section>
@@ -45,16 +45,16 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
     </div>
   </div>
 
-  <section class="portes" id="univers" aria-label="Univers">
-    <a class="porte porte-dev" href="/dev">
+  <section class="portes" id="univers" aria-label={t(lang, 'Univers')}>
+    <a class="porte porte-dev" href={url(lang, '/dev')}>
       <span class="mono"><span class="dot"></span>01 · Cyber, HPC, crypto, web</span>
       <span class="porte-titre">Dev</span>
-      <span class="mono">{dev.length} projets <span class="porte-fleche">→</span></span>
+      <span class="mono">{dev.length} {t(lang, 'projets')} <span class="porte-fleche">→</span></span>
     </a>
-    <a class="porte porte-jeu" href="/jeux">
-      <span class="mono">02 · Jeux vidéo</span>
-      <span class="porte-titre">Jeux</span>
-      <span class="mono">{jeu.length} projets <span class="porte-fleche">→</span></span>
+    <a class="porte porte-jeu" href={url(lang, '/jeux')}>
+      <span class="mono">02 · {t(lang, 'Jeux vidéo')}</span>
+      <span class="porte-titre">{t(lang, 'Jeux')}</span>
+      <span class="mono">{jeu.length} {t(lang, 'projets')} <span class="porte-fleche">→</span></span>
     </a>
   </section>
 
@@ -62,18 +62,18 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
     <section class="section une">
       <div class="wrap">
         <div class="section-head" data-reveal>
-          <h2>À la une</h2>
-          <span class="mono"><span class="dot"></span>Épinglé</span>
+          <h2>{t(lang, 'À la une')}</h2>
+          <span class="mono"><span class="dot"></span>{t(lang, 'Épinglé')}</span>
         </div>
         {aLaUne.map((p) => (
-          <a class="une-carte" href={`/projets/${p.id}`}>
+          <a class="une-carte" href={url(lang, `/projets/${p.id}`)}>
             {p.data.cover && <div class="une-image" data-reveal><img src={p.data.cover} alt="" loading="lazy" /></div>}
             <div data-reveal>
-              <p class="mono">{p.data.univers === 'dev' ? 'Dev' : 'Jeux'} · {p.data.date.getFullYear()}</p>
-              <h3 class="display" style={`view-transition-name: p-${p.id}`}>{p.data.title}</h3>
-              <p class="une-resume">{p.data.summary}</p>
-              <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
-              <span class="mono une-lien">Voir le projet <span class="fleche">→</span></span>
+              <p class="mono">{p.data.univers === 'dev' ? 'Dev' : t(lang, 'Jeux')} · {p.data.date.getFullYear()}</p>
+              <h3 class="display" style={`view-transition-name: p-${p.id}`}>{tr(lang, p.data, 'title')}</h3>
+              <p class="une-resume" lang={enFrancais(lang, p.data, 'summary')}>{tr(lang, p.data, 'summary')}</p>
+              <div class="tags">{p.data.tags.map((tag) => <span class="mono tag">{t(lang, tag)}</span>)}</div>
+              <span class="mono une-lien">{t(lang, 'Voir le projet')} <span class="fleche">→</span></span>
             </div>
           </a>
         ))}
@@ -84,8 +84,8 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
   <section class="section" id="parcours">
     <div class="wrap">
       <div class="apropos">
-      <p class="mono intro-label" data-reveal><span class="dot"></span>À propos</p>
-      <p class="intro">
+      <p class="mono intro-label" data-reveal><span class="dot"></span>{t(lang, 'À propos')}</p>
+      <p class="intro" lang={enFrancais(lang, profil, 'intro')}>
         {motsIntro.map((m, i) => (
           <><span class="mot" style={`--a:${10 + (i / motsIntro.length) * 40}%;--b:${14 + (i / motsIntro.length) * 40}%`}>{m}</span>{' '}</>
         ))}
@@ -98,18 +98,18 @@ const motsBandeau = ['Cybersécurité', 'HPC', 'Crypto', 'Web', 'Jeux vidéo', '
             <span class="mono">0{b + 1}</span>
           </div>
           <ul class="rows">
-            {bloc.items.map(({ e, sous, Content }, i) => (
+            {bloc.items.map(({ e, sous }, i) => (
               <li class="row" data-reveal>
                 <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
                 <div>
-                  <h3>{e.data.title}{'pinned' in e.data && e.data.pinned && <span class="mono epingle"><span class="dot"></span>Épinglé</span>}</h3>
-                  <p class="mono">{sous}{e.data.lieu && ` · ${e.data.lieu}`}</p>
-                  <div class="row-body"><Content /></div>
+                  <h3>{tr(lang, e.data, 'title')}{'pinned' in e.data && e.data.pinned && <span class="mono epingle"><span class="dot"></span>{t(lang, 'Épinglé')}</span>}</h3>
+                  <p class="mono">{sous}{e.data.lieu && ` · ${t(lang, e.data.lieu)}`}</p>
+                  <div class="row-body"><Corps e={e} lang={lang} /></div>
                   {e.data.images.length > 0 && (
                     <div class="vignettes">{e.data.images.map((src) => <a href={src}><img src={src} alt="" loading="lazy" /></a>)}</div>
                   )}
                 </div>
-                <span class="mono meta">{periode(e.data.debut, e.data.fin)}</span>
+                <span class="mono meta">{periode(e.data.debut, e.data.fin, lang)}</span>
               </li>
             ))}
           </ul>

@@ -5,6 +5,13 @@ univers: dev
 date: 2024-05-03
 tags: [hackathon, xrpl, nft, ia]
 repo: https://github.com/eliestroun14/Guardian
+summary_en: "Hackathon project (Haks 2024, organised by XRPL and Kryptosphere). Certifying whether an image was created by a human or by an AI, with an NFT minted when it is generated."
+body_en: |-
+  The goal is to fight misinformation and protect creators' intellectual property.
+
+  When a user goes through an AI image generator or editor, the content passes through our API before being returned, and an NFT is minted on the XRP Ledger to keep a record of it.
+
+  Built as a team of four, with Mohamed Jbilou, Gustave Delecroix and Hugo Hamet.
 ---
 L'objectif est de lutter contre les fausses informations et de protéger la propriété intellectuelle des créateurs.
 

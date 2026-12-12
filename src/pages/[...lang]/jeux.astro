@@ -1,8 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import Split from '../components/Split.astro';
-import { projetsDe } from '../lib/utils';
+import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
+import { projetsDe } from '../../lib/utils';
+import { chemins, enFrancais, langDe, t, tr, url } from '../../lib/i18n';
 
+export const getStaticPaths = () => chemins;
+const lang = langDe(Astro.params.lang);
 const projets = await projetsDe('jeu');
 // Chaque projet est un aplat de couleur plein écran ; en scrollant, ils s'empilent les uns sur les autres
 const aplats = [
@@ -13,24 +16,24 @@ const aplats = [
 ];
 ---
 
-<Base title="Jeux" theme="jeu" description="Projets jeux vidéo.">
+<Base title={t(lang, 'Jeux')} theme="jeu" lang={lang} description={t(lang, 'Projets jeux vidéo.')}>
   <section class="head">
-    <p class="mono arrive">Univers 02 · {projets.length} projets</p>
-    <Split as="h1" text="Jeux" class="display titre" />
-    <p class="mono arrive">Gameplay / Moteurs / Game jams</p>
+    <p class="mono arrive">{t(lang, 'Univers')} 02 · {projets.length} {t(lang, 'projets')}</p>
+    <Split as="h1" text={t(lang, 'Jeux')} class="display titre" />
+    <p class="mono arrive">{t(lang, 'Gameplay / Moteurs / Game jams')}</p>
   </section>
 
   {projets.map((p, i) => {
     const c = aplats[i % aplats.length];
     return (
-      <a class="aplat" href={`/projets/${p.id}`} style={`--bg-aplat:${c.bg};--fg-aplat:${c.fg}`}>
+      <a class="aplat" href={url(lang, `/projets/${p.id}`)} style={`--bg-aplat:${c.bg};--fg-aplat:${c.fg}`}>
         <div class="aplat-contenu" data-reveal>
           {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
-          <p class="mono">{p.data.pinned ? '★ Épinglé' : String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
-          <h2 style={`view-transition-name: p-${p.id}`}>{p.data.title}</h2>
-          <p class="resume">{p.data.summary}</p>
-          <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
-          <span class="mono voir">Voir le projet →</span>
+          <p class="mono">{p.data.pinned ? `★ ${t(lang, 'Épinglé')}` : String(i + 1).padStart(2, '0')} · {p.data.date.getFullYear()}</p>
+          <h2 style={`view-transition-name: p-${p.id}`}>{tr(lang, p.data, 'title')}</h2>
+          <p class="resume" lang={enFrancais(lang, p.data, 'summary')}>{tr(lang, p.data, 'summary')}</p>
+          <div class="tags">{p.data.tags.map((tag) => <span class="mono tag">{t(lang, tag)}</span>)}</div>
+          <span class="mono voir">{t(lang, 'Voir le projet')} →</span>
         </div>
       </a>
     );

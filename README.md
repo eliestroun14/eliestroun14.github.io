@@ -12,6 +12,14 @@ L'édition passe par [Pages CMS](https://pagescms.org) :
 
 Cocher « Épinglé » sur un projet ou une expérience le fait passer en tête de liste. Les projets épinglés apparaissent aussi dans la section « À la une » de l'accueil.
 
+## Français et anglais
+
+Le site existe en français (à la racine) et en anglais (sous `/en`), avec un bouton FR / EN dans le menu.
+
+- Les textes fixes (menu, titres de sections, types d'événements, tags courants) sont traduits dans `src/lib/i18n.ts`.
+- Chaque fiche a des champs « (anglais) » dans Pages CMS : titre, résumé, description, rôle, résultat. Ils sont facultatifs.
+- Si un champ anglais est vide, la page anglaise affiche le texte français. Sur un navigateur qui sait traduire lui-même (Chrome récent), ces passages sont traduits automatiquement, ou un bouton le propose. Aucune clé ni service externe n'est nécessaire.
+
 Les champs proposés dans l'interface sont définis dans `.pages.yml`. Si on ajoute un champ, il faut aussi l'ajouter dans `src/content.config.ts`.
 
 ## Organisation
@@ -22,7 +30,8 @@ Les champs proposés dans l'interface sont définis dans `.pages.yml`. Si on ajo
 | `src/content/experiences/` | Expériences professionnelles |
 | `src/content/etudes/` | Formations |
 | `src/content/evenements/` | Hackathons, game jams, salons, ateliers et associations (page Événements). Le champ `projet` relie un événement à la page d'un projet. |
-| `src/data/profil.json` | Nom, accroche, présentation, liens |
+| `src/data/profil.json` | Nom, accroche, présentation (et leurs versions anglaises), liens |
+| `src/pages/[...lang]/` | Les pages, générées une fois en français et une fois en anglais |
 | `public/images/` | Images envoyées depuis l'interface (couverture et galerie des projets, images des expériences) |
 | `src/styles/global.css` | Couleurs et polices de chaque univers |
 

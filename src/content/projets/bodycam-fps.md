@@ -5,4 +5,6 @@ univers: jeu
 date: 2026-11-18
 tags: [godot, fps, multijoueur, en cours]
 draft: true
+title_en: "Bodycam FPS"
+summary_en: "A realistic bodycam-style FPS in Godot 4.7: animated weapons, armoury, full visible body and multiplayer."
 ---

@@ -1,7 +1,9 @@
 {
   "nom": "Elie Stroun",
   "accroche": "Ingénierie logicielle, cybersécurité et jeux vidéo.",
+  "accroche_en": "Software engineering, cybersecurity and video games.",
   "intro": "Étudiant en 4e année à Epitech, spécialisé en ingénierie logicielle, je passe l'année 2026-2027 en échange à CUHK Shenzhen. Je m'intéresse surtout à la cybersécurité et aux jeux multijoueurs, et j'ai travaillé en développement full stack chez BNP Paribas puis dans une start-up rennaise.",
+  "intro_en": "Fourth-year student at Epitech, specialising in software engineering, I am spending 2026-2027 on an exchange at CUHK Shenzhen. I am mostly interested in cybersecurity and multiplayer games, and I have worked as a full stack developer at BNP Paribas and then at a start-up in Rennes.",
   "email": "eliestroun@yahoo.com",
   "github": "https://github.com/eliestroun14",
   "linkedin": "https://www.linkedin.com/in/elie-stroun/"

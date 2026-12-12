@@ -6,30 +6,36 @@ import '@fontsource-variable/space-grotesk';
 import '../styles/global.css';
 import profil from '../data/profil.json';
 import Split from '../components/Split.astro';
+import { t, tr, url, type Lang } from '../lib/i18n';
 
 interface Props {
   title?: string;
   theme?: 'accueil' | 'dev' | 'jeu';
   description?: string;
+  lang?: Lang;
 }
-const { title, theme = 'accueil', description = profil.accroche } = Astro.props;
+const { title, theme = 'accueil', lang = 'fr', description = tr(lang, profil, 'accroche') } = Astro.props;
 const path = Astro.url.pathname;
 const liens = [
-  { href: '/dev', label: 'Dev' },
-  { href: '/jeux', label: 'Jeux' },
-  { href: '/evenements', label: 'Événements' },
-  { href: '/#parcours', label: 'Parcours' },
+  { href: url(lang, '/dev'), label: 'Dev' },
+  { href: url(lang, '/jeux'), label: t(lang, 'Jeux') },
+  { href: url(lang, '/evenements'), label: t(lang, 'Événements') },
+  { href: url(lang, '/#parcours'), label: t(lang, 'Parcours') },
 ];
+// Même page dans l'autre langue
+const autreLangue = lang === 'en' ? path.replace(/^\/en/, '') || '/' : `/en${path}`;
+const libellesCurseur = { jeu: t(lang, 'Jouer'), dev: t(lang, 'Ouvrir'), accueil: t(lang, 'Voir') };
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title ? `${title} · ${profil.nom}` : profil.nom}</title>
     <meta name="description" content={description} />
+    <link rel="alternate" hreflang={lang === 'en' ? 'fr' : 'en'} href={autreLangue} />
     <script is:inline>
       // Avant l'affichage : décide si on joue l'intro (arrivée depuis l'extérieur ou rechargement).
       (() => {
@@ -50,23 +56,27 @@ const liens = [
       <span class="intro-compteur">000</span>
     </div>
 
-    <div class="curseur" aria-hidden="true">
+    <div class="curseur" aria-hidden="true" data-libelle={libellesCurseur[theme]}>
       <span class="curseur-anneau"><span class="curseur-texte mono"></span></span>
       <span class="curseur-point"></span>
       <span class="curseur-coords mono"></span>
     </div>
 
-    <nav class="nav mono" aria-label="Navigation principale">
-      <a href="/"><span class="dot"></span>{profil.nom}</a>
+    <nav class="nav mono" aria-label={t(lang, 'Navigation principale')}>
+      <a href={url(lang, '/')}><span class="dot"></span>{profil.nom}</a>
       <ul>
         {liens.map((l) => (
           <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>
         ))}
+        <li><a class="langue" href={autreLangue} hreflang={lang === 'en' ? 'fr' : 'en'} lang={lang === 'en' ? 'fr' : 'en'}>{lang === 'en' ? 'FR' : 'EN'}</a></li>
       </ul>
     </nav>
     <main>
       <slot />
     </main>
+    {lang === 'en' && (
+      <button class="traduire mono" hidden>{t(lang, 'Traduire automatiquement les passages en français')}</button>
+    )}
     <footer class="footer mono">
       <div class="wrap">
         <span>© {new Date().getFullYear()} {profil.nom}</span>
@@ -107,7 +117,7 @@ const liens = [
         const texte = curseur.querySelector<HTMLElement>('.curseur-texte')!;
         const coords = curseur.querySelector<HTMLElement>('.curseur-coords')!;
         const theme = document.body.dataset.theme;
-        const libelle = theme === 'jeu' ? 'Jouer' : theme === 'dev' ? 'Ouvrir' : 'Voir';
+        const libelle = curseur.dataset.libelle ?? '';
         const grandesCibles = 'a.row, .aplat, .porte, .une-carte, .galerie a, .vignettes a, .cover';
         const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
         let x = -100, y = -100, ax = x, ay = y;
@@ -145,6 +155,31 @@ const liens = [
         }
       }
 
+      // Page anglaise : les passages pas encore traduits (marqués lang="fr") sont traduits
+      // dans le navigateur, sans service externe, quand il le permet (Chrome récent).
+      const aTraduire = d.lang === 'en' ? [...document.querySelectorAll<HTMLElement>('body [lang="fr"]:not(.langue)')] : [];
+      if (aTraduire.length && 'Translator' in self) {
+        const API = (self as any).Translator;
+        const options = { sourceLanguage: 'fr', targetLanguage: 'en' };
+        const bouton = document.querySelector<HTMLButtonElement>('.traduire')!;
+        const traduire = async () => {
+          bouton.hidden = true;
+          const traducteur = await API.create(options);
+          for (const el of aTraduire) {
+            const marcheur = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            const textes: Text[] = [];
+            while (marcheur.nextNode()) if (marcheur.currentNode.textContent!.trim()) textes.push(marcheur.currentNode as Text);
+            for (const n of textes) n.textContent = await traducteur.translate(n.textContent);
+            el.lang = 'en';
+          }
+        };
+        API.availability(options).then((dispo: string) => {
+          if (dispo === 'available') traduire();
+          // Le modèle doit d'abord être téléchargé : le navigateur exige un clic pour ça
+          else if (dispo !== 'unavailable') { bouton.hidden = false; bouton.onclick = traduire; }
+        });
+      }
+
       // Apparition au scroll : les éléments [data-reveal] arrivent en cascade quand ils entrent à l'écran.
       const io = new IntersectionObserver(
         (entries) => {
@@ -166,4 +201,16 @@ const liens = [
 
 <style>
   .footer span { display: flex; gap: 16px; }
+  .traduire {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 20;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
 </style>

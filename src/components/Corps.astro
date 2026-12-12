@@ -1,0 +1,12 @@
+---
+// Description d'une fiche dans la langue de la page : `body_en` en anglais s'il existe,
+// sinon le texte français (marqué lang="fr" pour que le navigateur puisse le traduire).
+import { render } from 'astro:content';
+import { markdown, type Lang } from '../lib/i18n';
+
+const { e, lang } = Astro.props as { e: any; lang: Lang };
+const anglais = lang === 'en' ? e.data.body_en : undefined;
+const { Content } = await render(e);
+---
+
+{anglais ? <div set:html={markdown(anglais)} /> : e.body?.trim() && <div lang={lang === 'en' ? 'fr' : undefined}><Content /></div>}

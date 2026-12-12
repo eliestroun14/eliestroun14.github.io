@@ -1,19 +1,20 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import Split from '../components/Split.astro';
-import { dateEvenement, periode, triEpingles } from '../lib/utils';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
+import Corps from '../../components/Corps.astro';
+import { chemins, enFrancais, langDe, t, tr, url } from '../../lib/i18n';
+import { dateEvenement, periode, triEpingles } from '../../lib/utils';
+
+export const getStaticPaths = () => chemins;
+const lang = langDe(Astro.params.lang);
 
 const tous = await getCollection('evenements');
-const avecContenu = async (e: (typeof tous)[number]) => ({ e, Content: (await render(e)).Content });
-
-const assos = await Promise.all(triEpingles(tous.filter((e) => e.data.type === 'association')).map(avecContenu));
-const evenements = await Promise.all(
-  tous
-    .filter((e) => e.data.type !== 'association')
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-    .map(avecContenu),
-);
+const assos = triEpingles(tous.filter((e) => e.data.type === 'association')).map((e) => ({ e }));
+const evenements = tous
+  .filter((e) => e.data.type !== 'association')
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map((e) => ({ e }));
 
 // Regroupement par année, de la plus récente à la plus ancienne
 const parAnnee = new Map<number, typeof evenements>();
@@ -23,23 +24,23 @@ for (const ev of evenements) {
 }
 
 // Pour relier un événement à la page de son projet (seulement si le projet est publié)
-const projets = new Map((await getCollection('projets', (p) => !p.data.draft)).map((p) => [p.id, p.data.title]));
+const projets = new Map((await getCollection('projets', (p) => !p.data.draft)).map((p) => [p.id, tr(lang, p.data, 'title')]));
 
 const compte = (type: string) => evenements.filter(({ e }) => e.data.type === type).length;
 const stats = [
   { n: compte('hackathon'), label: 'Hackathons' },
   { n: compte('ctf'), label: 'CTF' },
   { n: compte('game jam'), label: 'Game jams' },
-  { n: compte('salon'), label: 'Salons' },
-  { n: compte('atelier'), label: 'Ateliers' },
+  { n: compte('salon'), label: t(lang, 'Salons') },
+  { n: compte('atelier'), label: t(lang, 'Ateliers') },
 ].filter((s) => s.n > 0);
 ---
 
-<Base title="Événements" description="Hackathons, game jams, salons et engagements associatifs.">
+<Base title={t(lang, 'Événements')} lang={lang} description={t(lang, 'Hackathons, game jams, salons et engagements associatifs.')}>
   <section class="head">
     <div class="wrap">
-      <p class="mono arrive"><span class="dot"></span>Hors des cours</p>
-      <Split as="h1" text="Événements" class="display titre" />
+      <p class="mono arrive"><span class="dot"></span>{t(lang, 'Hors des cours')}</p>
+      <Split as="h1" text={t(lang, 'Événements')} class="display titre" />
       <ul class="stats">
         {stats.map((s, i) => (
           <li class="arrive" style={`--n:${i}`}>
@@ -55,17 +56,17 @@ const stats = [
     <section class="section">
       <div class="wrap">
         <div class="section-head" data-reveal>
-          <h2>Engagements</h2>
-          <span class="mono">Associations</span>
+          <h2>{t(lang, 'Engagements')}</h2>
+          <span class="mono">{t(lang, 'Associations')}</span>
         </div>
         <div class="assos">
-          {assos.map(({ e, Content }) => (
+          {assos.map(({ e }) => (
             <article class="asso" data-reveal>
-              <p class="mono asso-periode">{periode(e.data.date, e.data.fin)}{e.data.lieu && ` · ${e.data.lieu}`}</p>
-              <h3>{e.data.title}</h3>
-              {e.data.role && <p class="mono role"><span class="dot"></span>{e.data.role}</p>}
-              <div class="corps"><Content /></div>
-              {e.data.lien && <a class="mono lien" href={e.data.lien}>En savoir plus <span class="fleche">→</span></a>}
+              <p class="mono asso-periode">{periode(e.data.date, e.data.fin, lang)}{e.data.lieu && ` · ${t(lang, e.data.lieu)}`}</p>
+              <h3>{tr(lang, e.data, 'title')}</h3>
+              {e.data.role && <p class="mono role" lang={enFrancais(lang, e.data, 'role')}><span class="dot"></span>{tr(lang, e.data, 'role')}</p>}
+              <div class="corps"><Corps e={e} lang={lang} /></div>
+              {e.data.lien && <a class="mono lien" href={e.data.lien}>{t(lang, 'En savoir plus')} <span class="fleche">→</span></a>}
             </article>
           ))}
         </div>
@@ -76,31 +77,31 @@ const stats = [
   <section class="section chrono">
     <div class="wrap">
       <div class="section-head" data-reveal>
-        <h2>Chronologie</h2>
-        <span class="mono">{evenements.length} événements</span>
+        <h2>{t(lang, 'Chronologie')}</h2>
+        <span class="mono">{evenements.length} {t(lang, 'événements')}</span>
       </div>
       {[...parAnnee].map(([annee, liste]) => (
         <div class="annee">
           <p class="annee-n" data-reveal>{annee}</p>
           <ul class="rows">
-            {liste.map(({ e, Content }) => (
+            {liste.map(({ e }) => (
               <li class="evt" data-reveal>
                 <p class="mono evt-meta">
-                  <span class:list={['type', `type-${e.data.type.replace(' ', '-')}`]}>{e.data.type}</span>
-                  <span>{dateEvenement(e.data.date, e.data.fin)}{e.data.lieu && ` · ${e.data.lieu}`}</span>
-                  {e.data.resultat && <span class="resultat">★ {e.data.resultat}</span>}
+                  <span class:list={['type', `type-${e.data.type.replace(' ', '-')}`]}>{t(lang, e.data.type)}</span>
+                  <span>{dateEvenement(e.data.date, e.data.fin, lang)}{e.data.lieu && ` · ${t(lang, e.data.lieu)}`}</span>
+                  {e.data.resultat && <span class="resultat" lang={enFrancais(lang, e.data, 'resultat')}>★ {tr(lang, e.data, 'resultat')}</span>}
                 </p>
-                <h3>{e.data.title}</h3>
-                {e.data.role && <p class="mono role">{e.data.role}</p>}
-                <div class="corps"><Content /></div>
+                <h3>{tr(lang, e.data, 'title')}</h3>
+                {e.data.role && <p class="mono role" lang={enFrancais(lang, e.data, 'role')}>{tr(lang, e.data, 'role')}</p>}
+                <div class="corps"><Corps e={e} lang={lang} /></div>
                 {e.data.images.length > 0 && (
                   <div class="vignettes">{e.data.images.map((src) => <a href={src}><img src={src} alt="" loading="lazy" /></a>)}</div>
                 )}
                 <p class="liens mono">
                   {e.data.projet && projets.has(e.data.projet) && (
-                    <a href={`/projets/${e.data.projet}`}>Projet : {projets.get(e.data.projet)} <span class="fleche">→</span></a>
+                    <a href={url(lang, `/projets/${e.data.projet}`)}>{t(lang, 'Projet :')} {projets.get(e.data.projet)} <span class="fleche">→</span></a>
                   )}
-                  {e.data.lien && <a href={e.data.lien}>Lien <span class="fleche">→</span></a>}
+                  {e.data.lien && <a href={e.data.lien}>{t(lang, 'Lien')} <span class="fleche">→</span></a>}
                 </p>
               </li>
             ))}

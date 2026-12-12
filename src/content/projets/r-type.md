@@ -5,6 +5,14 @@ univers: jeu
 date: 2025-11-17
 tags: [c++, ecs, réseau, sfml]
 repo: https://github.com/eliestroun14/R-Type
+summary_en: "A C++ game engine written from scratch with an ECS architecture, and a networked multiplayer shoot'em up for up to five players."
+body_en: |-
+  Key points:
+
+  - **Entity Component System** architecture for decoupled, extensible game logic;
+  - **client-server** model over UDP with Asio, up to five players in the same game;
+  - cross-platform Linux and Windows, CMake build with CPM;
+  - multithreaded logging with spdlog and automated tests with Google Test.
 ---
 Points clés :
 

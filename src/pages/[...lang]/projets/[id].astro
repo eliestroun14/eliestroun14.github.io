@@ -1,31 +1,34 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Split from '../../components/Split.astro';
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Split from '../../../components/Split.astro';
+import Corps from '../../../components/Corps.astro';
+import { chemins, enFrancais, langDe, t, tr, url } from '../../../lib/i18n';
 
 export async function getStaticPaths() {
   const projets = await getCollection('projets', (p) => !p.data.draft);
-  return projets.map((p) => ({ params: { id: p.id }, props: { p } }));
+  return chemins.flatMap(({ params }) => projets.map((p) => ({ params: { ...params, id: p.id }, props: { p } })));
 }
 
 const { p } = Astro.props;
-const { Content } = await render(p);
-const retour = p.data.univers === 'dev' ? { href: '/dev', label: 'Dev' } : { href: '/jeux', label: 'Jeux' };
+const lang = langDe(Astro.params.lang);
+const titre = tr(lang, p.data, 'title');
+const retour = p.data.univers === 'dev' ? { href: url(lang, '/dev'), label: 'Dev' } : { href: url(lang, '/jeux'), label: t(lang, 'Jeux') };
 ---
 
-<Base title={p.data.title} theme={p.data.univers} description={p.data.summary}>
+<Base title={titre} theme={p.data.univers} lang={lang} description={tr(lang, p.data, 'summary')}>
   <article class="wrap">
     <a class="mono retour" href={retour.href}>← {retour.label}</a>
-    <Split as="h1" text={p.data.title} class="display titre" vt={`p-${p.id}`} />
+    <Split as="h1" text={titre} class="display titre" vt={`p-${p.id}`} />
     <div class="infos mono" data-reveal>
       <span><span class="dot"></span>{p.data.date.getFullYear()}</span>
-      {p.data.tags.map((t) => <span class="tag">{t}</span>)}
+      {p.data.tags.map((tag) => <span class="tag">{t(lang, tag)}</span>)}
       {p.data.repo && <a href={p.data.repo}>Code →</a>}
-      {p.data.lien && <a href={p.data.lien}>Voir →</a>}
+      {p.data.lien && <a href={p.data.lien}>{t(lang, 'Voir →')}</a>}
     </div>
-    <p class="resume" data-reveal>{p.data.summary}</p>
+    <p class="resume" data-reveal lang={enFrancais(lang, p.data, 'summary')}>{tr(lang, p.data, 'summary')}</p>
     {p.data.cover && <div class="cover" data-reveal><img src={p.data.cover} alt="" /></div>}
-    <div class="prose" data-reveal><Content /></div>
+    <div class="prose" data-reveal><Corps e={p} lang={lang} /></div>
     {p.data.galerie.length > 0 && (
       <div class="galerie">
         {p.data.galerie.map((src) => <a href={src} data-reveal><img src={src} alt="" loading="lazy" /></a>)}

@@ -1,15 +1,18 @@
 ---
-import Base from '../layouts/Base.astro';
-import Split from '../components/Split.astro';
-import { projetsDe } from '../lib/utils';
+import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
+import { projetsDe } from '../../lib/utils';
+import { chemins, enFrancais, langDe, t, tr, url } from '../../lib/i18n';
 
+export const getStaticPaths = () => chemins;
+const lang = langDe(Astro.params.lang);
 const projets = await projetsDe('dev');
 ---
 
-<Base title="Dev" theme="dev" description="Projets cyber, HPC, crypto et web.">
+<Base title="Dev" theme="dev" lang={lang} description={t(lang, 'Projets cyber, HPC, crypto et web.')}>
   <section class="head">
     <div class="wrap">
-      <p class="mono arrive"><span class="dot"></span>Univers 01 · {projets.length} projets</p>
+      <p class="mono arrive"><span class="dot"></span>{t(lang, 'Univers')} 01 · {projets.length} {t(lang, 'projets')}</p>
       <Split as="h1" text="Dev" class="display titre" />
       <p class="mono sous arrive">Cyber / HPC / Crypto / Web</p>
     </div>
@@ -18,19 +21,19 @@ const projets = await projetsDe('dev');
   <section class="section">
     <div class="wrap">
       <div class="section-head" data-reveal>
-        <h2>Projets</h2>
+        <h2>{t(lang, 'Projets')}</h2>
         <span class="mono">Index</span>
       </div>
       <ul class="rows">
         {projets.map((p, i) => (
           <li data-reveal>
-            <a class:list={['row', { epingle: p.data.pinned }]} href={`/projets/${p.id}`}>
+            <a class:list={['row', { epingle: p.data.pinned }]} href={url(lang, `/projets/${p.id}`)}>
               <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
               <div>
-                {p.data.pinned && <p class="mono une"><span class="dot"></span>Épinglé</p>}
-                <h3 style={`view-transition-name: p-${p.id}`}>{p.data.title}</h3>
-                <p>{p.data.summary}</p>
-                <div class="tags">{p.data.tags.map((t) => <span class="mono tag">{t}</span>)}</div>
+                {p.data.pinned && <p class="mono une"><span class="dot"></span>{t(lang, 'Épinglé')}</p>}
+                <h3 style={`view-transition-name: p-${p.id}`}>{tr(lang, p.data, 'title')}</h3>
+                <p lang={enFrancais(lang, p.data, 'summary')}>{tr(lang, p.data, 'summary')}</p>
+                <div class="tags">{p.data.tags.map((tag) => <span class="mono tag">{t(lang, tag)}</span>)}</div>
               </div>
               <span class="mono meta">
                 {p.data.date.getFullYear()}<span class="fleche">→</span>
